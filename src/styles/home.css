@@ -287,19 +287,6 @@
         }
       }
 
-      @media (max-width: 1023px) {
-        .portfolio-page .portfolio-main .gym-wrcards,
-        .portfolio-page .portfolio-main .wr-wrcards {
-          padding-left: calc(var(--portfolio-page-pad-x) + 0.75rem);
-          scroll-padding-left: calc(var(--portfolio-page-pad-x) + 0.75rem);
-        }
-
-        .portfolio-page .archive-track {
-          padding-left: 0.75rem;
-          scroll-padding-left: 0.75rem;
-        }
-      }
-
       @media (min-width: 1024px) {
         .portfolio-page {
           --portfolio-bleed: 0.75rem;
