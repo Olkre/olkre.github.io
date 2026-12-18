@@ -141,3 +141,55 @@ html[data-theme="dark"] .contact-email {
   color: #f3f3f3;
 }
 
+html[data-theme="dark"] .gym-wrcards .benefit-silhouette {
+  filter: brightness(0.12);
+}
+
+
+/* The Wood&Room logo footage has a white background baked into the video. */
+html[data-theme="dark"] #case4 {
+  background-color: #fff;
+  color: #101010;
+}
+html[data-theme="dark"] #case4 .bg-black\/5 {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.8);
+}
+
+/* The benefit artwork stays pastel; its cutout follows the surrounding card. */
+html[data-theme="dark"] #case2 .topIcon > path:first-child {
+  fill: #2a2a2a;
+}
+html[data-theme="dark"] #case2 .bcard .bg-black\/5 {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.8);
+}
+html[data-theme="dark"] .slide-pagination .slide-pagination__arrow {
+  color: rgba(255, 255, 255, 0.5);
+}
+html[data-theme="dark"] .slide-pagination__dots {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .slide-pagination__dot::before {
+  background: rgba(255, 255, 255, 0.28);
+}
+html[data-theme="dark"] .slide-pagination__dot.is-active::before {
+  background: #f3f3f3;
+}
+html[data-theme="dark"] .custom-embla__dot {
+  background: rgba(255, 255, 255, 0.2);
+}
+html[data-theme="dark"] .custom-embla__dot.is-selected {
+  background: #f3f3f3;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .slide-pagination__arrow:hover {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  html[data-theme="dark"] .slide-pagination__dot:hover::before {
+    background: rgba(255, 255, 255, 0.5);
+  }
+  html[data-theme="dark"] .slide-pagination__dot.is-active:hover::before {
+    background: #f3f3f3;
+  }
+}
