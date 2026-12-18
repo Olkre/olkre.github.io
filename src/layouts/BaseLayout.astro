@@ -13,7 +13,24 @@ const { title, bodyClass = "", headHtml = "" } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      (function () {
+        var key = "olkre-theme";
+        var stored = "system";
+        try {
+          stored = localStorage.getItem(key) || "system";
+        } catch (e) {}
+        if (stored !== "light" && stored !== "dark" && stored !== "system") stored = "system";
+        var dark =
+          stored === "dark" ||
+          (stored === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themeChoice = stored;
+      })();
+    </script>
     <title>{title}</title>
+    <link rel="stylesheet" href="/Styles/theme.css" />
     <link rel="icon" href="/images/favicon_olkre.webp" type="image/webp" />
     <link rel="icon" href="/images/favicon_olkre.png" type="image/png" />
     <Fragment set:html={headHtml} />

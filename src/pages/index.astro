@@ -10,7 +10,7 @@ const [beforeEmail, afterEmail = ""] = bodyHtml.split("<!--COPY_EMAIL-->");
 const [bodyBeforeLink, bodyAfterLink = ""] = afterEmail.split("<!--GYM_APP_LINK-->");
 ---
 
-<BaseLayout title="OlKre Portfolio" bodyClass="bg-[#eee] overflow-x-clip" headHtml={headHtml}>
+<BaseLayout title="OlKre Portfolio" bodyClass="portfolio-body overflow-x-clip" headHtml={headHtml}>
   <Fragment set:html={beforeEmail} />
   <CopyEmail client:load />
   <Fragment set:html={bodyBeforeLink} />

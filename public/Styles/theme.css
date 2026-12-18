@@ -1,0 +1,143 @@
+html {
+  color-scheme: light;
+  background: #eee;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #171717;
+}
+
+.portfolio-body {
+  background: #eee;
+  color: #101010;
+}
+
+html[data-theme="dark"] .portfolio-body {
+  background: #171717;
+  color: #f3f3f3;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-icon {
+  display: none;
+}
+
+html[data-theme="light"] .theme-icon--light,
+html[data-theme="dark"] .theme-icon--dark {
+  display: block;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .cases-column > div,
+html[data-theme="dark"] .case-card,
+html[data-theme="dark"] .contact-inner,
+html[data-theme="dark"] .contact-button {
+  background-color: #2a2a2a;
+}
+
+html[data-theme="dark"] .bg-white\/50,
+html[data-theme="dark"] .bg-white\/75 {
+  background-color: rgba(42, 42, 42, 0.86);
+}
+
+html[data-theme="dark"] .text-black,
+html[data-theme="dark"] .text-\[\#101010\],
+html[data-theme="dark"] .contact-button,
+html[data-theme="dark"] #socials > a,
+html[data-theme="dark"] .resume-link,
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] #socials > a:hover,
+html[data-theme="dark"] .resume-link:hover,
+html[data-theme="dark"] .theme-toggle:hover {
+  color: #f3f3f3;
+}
+
+html[data-theme="dark"] #socials > a,
+html[data-theme="dark"] .resume-link,
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] #socials > a:hover,
+html[data-theme="dark"] .resume-link:hover,
+html[data-theme="dark"] .theme-toggle:hover {
+  background-color: transparent;
+}
+
+html[data-theme="dark"] .text-black\/80 {
+  color: rgba(243, 243, 243, 0.8);
+}
+
+html[data-theme="dark"] .bg-black\/5 {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .border-gray-100,
+html[data-theme="dark"] .border-gray-200\/50 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .case-link {
+  background-color: #2a2a2a;
+  color: #8eb0ff;
+  border-color: transparent;
+}
+
+html[data-theme="dark"] .case-link:hover {
+  background-color: #343434;
+  color: #fff;
+}
+
+html[data-theme="dark"] .next-btn-container {
+  background-color: #2a2a2a;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] #logo svg path[fill="#141414"] {
+  fill: #f4f4f4;
+}
+
+html[data-theme="dark"] #logo svg path[fill="#393939"] {
+  fill: #bdbdbd;
+}
+
+html[data-theme="dark"] .bio-mark--name .bio-mark-logo {
+  filter: invert(1);
+}
+
+html[data-theme="dark"] .gym-chevron,
+html[data-theme="dark"] .wr-chevron {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+html[data-theme="dark"] .gym-chevron:disabled,
+html[data-theme="dark"] .wr-chevron:disabled {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="dark"] .gym-dot::before,
+html[data-theme="dark"] .wr-dot::before {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+html[data-theme="dark"] .gym-dot.is-active::before,
+html[data-theme="dark"] .wr-dot.is-active::before {
+  background: #f3f3f3;
+}
+
+html[data-theme="dark"] .contact-email {
+  color: #f3f3f3;
+}
+
