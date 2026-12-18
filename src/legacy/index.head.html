@@ -26,35 +26,64 @@
     <script src="https://unpkg.com/embla-carousel/embla-carousel.umd.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style type="text/tailwindcss">
-      #socials > a {
-        @apply w-10 h-10 bg-white flex justify-center items-center rounded-3xl;
+      @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+      #socials > a,
+      .resume-link,
+      .theme-toggle {
+        @apply inline-flex size-8 items-center justify-center bg-transparent text-gray-800;
+        transform-origin: center;
+        transition:
+          color 400ms ease,
+          transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
       }
 
-      #socials > a {
-        @apply text-gray-800 hover:text-gray-600 transition active:scale-95;
-      }
-
-      #socials > a > svg {
-        @apply transition-transform duration-150 ease-out;
+      .resume-label {
+        display: none;
       }
 
       @media (hover: hover) and (pointer: fine) {
-        #socials > a:hover > svg {
-          transform: rotate(4deg);
+        #socials > a:hover,
+        .resume-link:hover,
+        .theme-toggle:hover {
+          color: #111;
+          transform: translateY(-3px) scale(1.06);
+        }
+
+        html[data-theme="dark"] #socials > a:hover,
+        html[data-theme="dark"] .resume-link:hover,
+        html[data-theme="dark"] .theme-toggle:hover {
+          color: #f3f3f3;
         }
       }
 
-      #socials > a[data-tooltip] {
+      @media (prefers-reduced-motion: reduce) {
+        #socials > a,
+        .resume-link,
+        .theme-toggle {
+          transition: none;
+        }
+
+        #socials > a:hover,
+        .resume-link:hover,
+        .theme-toggle:hover {
+          transform: none;
+        }
+      }
+
+      #socials > a[data-tooltip],
+      .resume-link[data-tooltip] {
         position: relative;
       }
 
-      #socials > a[data-tooltip]::after {
+      #socials > a[data-tooltip]::after,
+      .resume-link[data-tooltip]::after {
         content: attr(data-tooltip);
         position: absolute;
         left: 50%;
-        top: calc(100% + 10px);
+        bottom: calc(100% + 10px);
         z-index: 20;
-        transform: translateX(-50%) translateY(4px);
+        transform: translateX(-50%) translateY(-4px);
         padding: 0.35rem 0.65rem;
         border-radius: 9999px;
         background: #111;
@@ -74,20 +103,74 @@
 
       @media (hover: hover) and (pointer: fine) {
         #socials > a[data-tooltip]:hover::after,
-        #socials > a[data-tooltip]:focus-visible::after {
+        #socials > a[data-tooltip]:focus-visible::after,
+        .resume-link[data-tooltip]:hover::after,
+        .resume-link[data-tooltip]:focus-visible::after {
           opacity: 1;
           transform: translateX(-50%) translateY(0);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        #socials > a > svg,
-        #socials > a[data-tooltip]::after {
+        #socials > a[data-tooltip]::after,
+        .resume-link[data-tooltip]::after {
           transition: none;
         }
+      }
 
-        #socials > a:hover > svg {
-          transform: none;
+      @media (max-width: 1023px) {
+        .portfolio-foot {
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: auto;
+          margin-top: 0;
+          gap: 0.35rem;
+          justify-content: flex-end;
+        }
+
+        #socials {
+          gap: 0.35rem;
+        }
+
+        #socials > a[data-tooltip]::after,
+        .resume-link[data-tooltip]::after {
+          top: calc(100% + 10px);
+          bottom: auto;
+          transform: translateX(-50%) translateY(4px);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .resume-link {
+          width: auto;
+          height: auto;
+          font-size: 0.9375rem;
+          line-height: 1.5rem;
+          font-weight: 500;
+        }
+
+        .resume-icon {
+          display: none;
+        }
+
+        .resume-label {
+          display: inline;
+        }
+
+        .resume-link[data-tooltip]::after {
+          display: none;
+        }
+
+        #socials {
+          margin-left: auto;
+          margin-right: 0.75rem;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .resume-link:hover {
+            transform: none;
+          }
         }
       }
 
@@ -130,27 +213,6 @@
         @apply text-[#6E6892];
       }
 
-      .wr-artifact p {
-        @apply text-sm  text-gray-400 mb-1;
-      }
-      .wr-artifact {
-        @apply flex-shrink-0;
-      }
-
-      .wr-container {
-        @apply pb-2;
-      }
-
-      .wr-container::-webkit-scrollbar {
-        height: 8px; /* Adjust scrollbar height */
-        margin-top: 10px;
-      }
-
-      .wr-container::-webkit-scrollbar-thumb {
-        background-color: rgba(0, 0, 0, 0.3);
-        border-radius: 10px;
-      }
-
       .case7-screen {
         @apply mt-[-1139px] lg:mt-[-536px] ml-[-8px] scale-[0.85] absolute z-[102];
       }
@@ -170,5 +232,152 @@
 
       .case-container {
         @apply transition-all starting:opacity-0 starting:translate-y-4 opacity-100 translate-y-0;
+      }
+
+      .portfolio-page {
+        --portfolio-bg: #eee;
+        --portfolio-bleed: 1rem;
+        --portfolio-page-pad-x: 1rem;
+        --portfolio-side-w: 20.5rem;
+        --portfolio-side-gap: 2.25rem;
+        --portfolio-underlap: calc(
+          var(--portfolio-side-w) + var(--portfolio-side-gap)
+        );
+      }
+
+      html[data-theme="dark"] .portfolio-page {
+        --portfolio-bg: #171717;
+      }
+
+      .portfolio-side {
+        position: relative;
+        z-index: 30;
+      }
+
+      .portfolio-main {
+        position: relative;
+        z-index: 1;
+      }
+
+      .portfolio-main .gym-app,
+      .portfolio-main .wr-app {
+        margin-bottom: 2.25rem;
+      }
+
+      .portfolio-side .bio-mark--name,
+      .portfolio-side .bio-mark--name .bio-mark-media,
+      .portfolio-side .bio-mark--name .bio-mark-logo {
+        display: block;
+        width: 86%;
+        max-width: 86%;
+        height: auto;
+      }
+
+      .portfolio-page .portfolio-main .gym-wrcards-wrap,
+      .portfolio-page .portfolio-main .wr-wrcards-wrap {
+        position: relative;
+        --gym-content-pad: 0px;
+        --wr-content-pad: 0px;
+        width: calc(100% + var(--portfolio-bleed));
+        max-width: none;
+        margin-left: 0;
+        margin-right: calc(var(--portfolio-bleed) * -1);
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .portfolio-page .portfolio-main .gym-wrcards-wrap::after,
+      .portfolio-page .portfolio-main .wr-wrcards-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 2.75rem;
+        pointer-events: none;
+        z-index: 2;
+        background: linear-gradient(to right, transparent, var(--portfolio-bg));
+      }
+
+      @media (min-width: 640px) {
+        .portfolio-page {
+          --portfolio-bleed: 1.5rem;
+          --portfolio-page-pad-x: 1.5rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .portfolio-page {
+          --portfolio-bleed: 0.75rem;
+          --portfolio-page-pad-x: 0.75rem;
+          --portfolio-side-w: 20.5rem;
+          --portfolio-side-gap: 2.25rem;
+        }
+
+        .portfolio-layout {
+          grid-template-columns: var(--portfolio-side-w) minmax(0, 1fr);
+          column-gap: var(--portfolio-side-gap);
+        }
+
+        .portfolio-side {
+          position: fixed;
+          top: 0.75rem;
+          left: max(
+            var(--portfolio-page-pad-x),
+            calc((100% - 1440px) / 2 + var(--portfolio-page-pad-x))
+          );
+          width: var(--portfolio-side-w);
+          height: calc(100dvh - 1.5rem);
+          padding: 1.75rem;
+          border-radius: 14px;
+          background: rgba(255, 255, 255, 0.58);
+          border: 1px solid rgba(255, 255, 255, 0.72);
+          box-shadow:
+            0 12px 36px -10px rgba(0, 0, 0, 0.08),
+            0 2px 8px -2px rgba(0, 0, 0, 0.04),
+            inset 0 1px 0 rgba(255, 255, 255, 0.85);
+          -webkit-backdrop-filter: blur(24px) saturate(160%);
+          backdrop-filter: blur(24px) saturate(160%);
+        }
+
+        html[data-theme="dark"] .portfolio-side {
+          background: rgba(34, 34, 38, 0.62);
+          border-color: rgba(255, 255, 255, 0.12);
+          box-shadow:
+            0 16px 40px -10px rgba(0, 0, 0, 0.5),
+            0 2px 10px -2px rgba(0, 0, 0, 0.28),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .portfolio-main {
+          grid-column: 2;
+          padding-top: 1.75rem;
+        }
+
+        .portfolio-page .portfolio-main .gym-wrcards-wrap,
+        .portfolio-page .portfolio-main .wr-wrcards-wrap {
+          --gym-content-pad: var(--portfolio-underlap);
+          --wr-content-pad: var(--portfolio-underlap);
+          width: calc(100% + var(--portfolio-underlap) + var(--portfolio-bleed));
+          margin-left: calc(var(--portfolio-underlap) * -1);
+          margin-right: calc(var(--portfolio-bleed) * -1);
+        }
+
+        .portfolio-page .portfolio-main .gym-wrcards,
+        .portfolio-page .portfolio-main .wr-wrcards {
+          padding-left: var(--portfolio-underlap);
+          padding-right: var(--portfolio-bleed);
+          scroll-padding-left: var(--portfolio-underlap);
+          scroll-padding-right: var(--portfolio-bleed);
+        }
+      }
+
+      @media (min-width: 1280px) {
+        .portfolio-page {
+          --portfolio-bleed: 0.875rem;
+          --portfolio-page-pad-x: 0.875rem;
+          --portfolio-side-w: 22rem;
+          --portfolio-side-gap: 2.75rem;
+        }
       }
     </style>
