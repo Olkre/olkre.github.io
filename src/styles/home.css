@@ -1,0 +1,996 @@
+@import "tailwindcss";
+@source "../legacy/index.body.html";
+@source "../components";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+      #socials > a,
+      .resume-link,
+      .theme-toggle {
+        @apply inline-flex size-8 items-center justify-center bg-transparent text-gray-800;
+        transform-origin: center;
+        transition:
+          color 400ms ease,
+          transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .resume-label {
+        display: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        #socials > a:hover,
+        .resume-link:hover,
+        .theme-toggle:hover {
+          color: #111;
+          transform: translateY(-3px) scale(1.06);
+        }
+
+        html[data-theme="dark"] #socials > a:hover,
+        html[data-theme="dark"] .resume-link:hover,
+        html[data-theme="dark"] .theme-toggle:hover {
+          color: #f3f3f3;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #socials > a,
+        .resume-link,
+        .theme-toggle {
+          transition: none;
+        }
+
+        #socials > a:hover,
+        .resume-link:hover,
+        .theme-toggle:hover {
+          transform: none;
+        }
+      }
+
+      #socials > a[data-tooltip],
+      .resume-link[data-tooltip] {
+        position: relative;
+      }
+
+      #socials > a[data-tooltip]::after,
+      .resume-link[data-tooltip]::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 10px);
+        z-index: 20;
+        transform: translateX(-50%) translateY(-4px);
+        padding: 0.35rem 0.65rem;
+        border-radius: 9999px;
+        background: #111;
+        color: #fff;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transition:
+          opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+          transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        #socials > a[data-tooltip]:hover::after,
+        #socials > a[data-tooltip]:focus-visible::after,
+        .resume-link[data-tooltip]:hover::after,
+        .resume-link[data-tooltip]:focus-visible::after {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #socials > a[data-tooltip]::after,
+        .resume-link[data-tooltip]::after {
+          transition: none;
+        }
+      }
+
+      @media (max-width: 1023px) {
+        .portfolio-foot {
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: auto;
+          margin-top: 0;
+          gap: 0.35rem;
+          justify-content: flex-end;
+        }
+
+        #socials {
+          gap: 0.35rem;
+        }
+
+        #socials > a[data-tooltip]::after,
+        .resume-link[data-tooltip]::after {
+          top: calc(100% + 10px);
+          bottom: auto;
+          transform: translateX(-50%) translateY(4px);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .resume-link {
+          width: auto;
+          height: auto;
+          font-size: 0.9375rem;
+          line-height: 1.5rem;
+          font-weight: 500;
+        }
+
+        .resume-icon {
+          display: none;
+        }
+
+        .resume-label {
+          display: inline;
+        }
+
+        .resume-link[data-tooltip]::after {
+          display: none;
+        }
+
+        #socials {
+          margin-left: auto;
+          margin-right: 0.75rem;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .resume-link:hover {
+            transform: none;
+          }
+        }
+      }
+
+      .case-link {
+        @apply transition bg-white text-blue-600 tracking-tight font-[500] px-2 rounded-3xl border border-blue-50 hover:border-gray-300/25 hover:bg-[#eeeeee] hover:text-black;
+      }
+
+      .cases-column > div {
+        @apply transition-opacity p-2 bg-white border-white/0 border rounded-4xl starting:opacity-0 opacity-100 duration-500;
+      }
+
+      .case-link i {
+        @apply not-italic transition;
+      }
+
+      .case-link:hover i {
+        @apply italic;
+      }
+
+      .topIcon path {
+        @apply transition-all;
+      }
+
+      .bcard {
+        @apply duration-500;
+      }
+
+      .bcard h2 {
+        @apply font-bold mt-7 pt-7	px-3 tracking-tight text-center;
+      }
+
+      #bcard1 h2 {
+        @apply text-[#78B877];
+      }
+
+      #bcard2 h2 {
+        @apply text-[#FFA467];
+      }
+      #bcard3 h2 {
+        @apply text-[#6E6892];
+      }
+
+      .case7-screen {
+        @apply mt-[-1139px] lg:mt-[-536px] ml-[-8px] scale-[0.85] absolute z-[102];
+      }
+
+      .embla .bezel {
+        @apply lg:opacity-0 opacity-100;
+      }
+
+      .embla__slide {
+        @apply h-[837px] lg:h-[637px];
+      }
+
+      .slide-content .bezel {
+        z-index: 100;
+        @apply mt-[-1134px];
+      }
+
+      .case-container {
+        @apply transition-all starting:opacity-0 starting:translate-y-4 opacity-100 translate-y-0;
+      }
+
+      .portfolio-page {
+        --portfolio-bg: #eee;
+        --portfolio-bleed: 1rem;
+        --portfolio-page-pad-x: 1rem;
+        --portfolio-side-w: 20.5rem;
+        --portfolio-side-gap: 2.25rem;
+        --portfolio-underlap: calc(
+          var(--portfolio-side-w) + var(--portfolio-side-gap)
+        );
+      }
+
+      html[data-theme="dark"] .portfolio-page {
+        --portfolio-bg: #171717;
+      }
+
+      .portfolio-side {
+        position: relative;
+        z-index: 30;
+      }
+
+      .portfolio-main {
+        position: relative;
+        z-index: 1;
+      }
+
+      .portfolio-main .gym-app,
+      .portfolio-main .wr-app {
+        margin-bottom: 2.25rem;
+      }
+
+      .portfolio-side .bio-mark--name {
+        display: block;
+        width: 63.6056%;
+        max-width: 63.6056%;
+      }
+
+      .portfolio-side .bio-mark--name .bio-mark-media,
+      .portfolio-side .bio-mark--name .bio-mark-logo {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .portfolio-page .portfolio-main .gym-wrcards-wrap,
+      .portfolio-page .portfolio-main .wr-wrcards-wrap {
+        position: relative;
+        --gym-content-pad: var(--portfolio-bleed);
+        --wr-content-pad: var(--portfolio-bleed);
+        width: calc(100% + 2 * var(--portfolio-bleed));
+        max-width: none;
+        margin-left: calc(var(--portfolio-bleed) * -1);
+        margin-right: calc(var(--portfolio-bleed) * -1);
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .portfolio-page .portfolio-main .gym-wrcards-wrap::after,
+      .portfolio-page .portfolio-main .wr-wrcards-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 2.75rem;
+        pointer-events: none;
+        z-index: 2;
+        background: linear-gradient(to right, transparent, var(--portfolio-bg));
+      }
+
+      @media (min-width: 640px) {
+        .portfolio-page {
+          --portfolio-bleed: 1.5rem;
+          --portfolio-page-pad-x: 1.5rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .portfolio-page {
+          --portfolio-bleed: 0.75rem;
+          --portfolio-page-pad-x: 0.75rem;
+          --portfolio-side-w: 20.5rem;
+          --portfolio-side-gap: 2.25rem;
+        }
+
+        .portfolio-layout {
+          grid-template-columns: var(--portfolio-side-w) minmax(0, 1fr);
+          column-gap: var(--portfolio-side-gap);
+        }
+
+        .portfolio-side {
+          position: fixed;
+          top: 0.75rem;
+          left: max(
+            var(--portfolio-page-pad-x),
+            calc((100% - 1440px) / 2 + var(--portfolio-page-pad-x))
+          );
+          width: var(--portfolio-side-w);
+          height: calc(100dvh - 1.5rem);
+          padding: 1.75rem;
+          border-radius: 14px;
+          background: rgba(255, 255, 255, 0.58);
+          border: 1px solid rgba(255, 255, 255, 0.72);
+          box-shadow:
+            0 12px 36px -10px rgba(0, 0, 0, 0.08),
+            0 2px 8px -2px rgba(0, 0, 0, 0.04),
+            inset 0 1px 0 rgba(255, 255, 255, 0.85);
+          /* Lift the darkest backdrop tones while keeping highlights intact. */
+          -webkit-backdrop-filter: blur(24px) saturate(260%) contrast(22%) brightness(164%);
+          backdrop-filter: blur(24px) saturate(260%) contrast(22%) brightness(164%);
+        }
+
+        /* Extend the panel to the viewport while keeping its content aligned. */
+        .portfolio-side {
+          --sidebar-edge-inset: max(
+            var(--portfolio-page-pad-x),
+            calc((100vw - 1440px) / 2 + var(--portfolio-page-pad-x))
+          );
+          top: 0;
+          left: 0;
+          width: calc(var(--portfolio-side-w) + var(--sidebar-edge-inset));
+          height: 100dvh;
+          padding-left: calc(1.75rem + var(--sidebar-edge-inset));
+          border-radius: 0;
+          border-left: 0;
+          border-top: 0;
+          border-bottom: 0;
+        }
+
+        html[data-theme="dark"] .portfolio-side {
+          -webkit-backdrop-filter: blur(24px) saturate(160%);
+          backdrop-filter: blur(24px) saturate(160%);
+          background: rgba(34, 34, 38, 0.62);
+          border-color: rgba(255, 255, 255, 0.12);
+          box-shadow:
+            0 16px 40px -10px rgba(0, 0, 0, 0.5),
+            0 2px 10px -2px rgba(0, 0, 0, 0.28),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .portfolio-main {
+          grid-column: 2;
+          padding-top: 1.75rem;
+        }
+
+        .portfolio-page .portfolio-main .gym-wrcards-wrap,
+        .portfolio-page .portfolio-main .wr-wrcards-wrap {
+          --gym-content-pad: var(--portfolio-underlap);
+          --wr-content-pad: var(--portfolio-underlap);
+          width: calc(100% + var(--portfolio-underlap) + var(--portfolio-bleed));
+          margin-left: calc(var(--portfolio-underlap) * -1);
+          margin-right: calc(var(--portfolio-bleed) * -1);
+        }
+
+        .portfolio-page .portfolio-main .gym-wrcards,
+        .portfolio-page .portfolio-main .wr-wrcards {
+          padding-left: var(--portfolio-underlap);
+          padding-right: var(--portfolio-bleed);
+          scroll-padding-left: var(--portfolio-underlap);
+          scroll-padding-right: var(--portfolio-bleed);
+        }
+
+      }
+
+      @media (min-width: 1280px) {
+        .portfolio-page {
+          --portfolio-bleed: 0.875rem;
+          --portfolio-page-pad-x: 0.875rem;
+          --portfolio-side-w: 22rem;
+          --portfolio-side-gap: 2.75rem;
+        }
+      }
+
+/* Let the sidebar's changing color show through the contact control. */
+.portfolio-side .contact-inner {
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 1px 3px rgba(20, 25, 35, 0.08);
+}
+
+.portfolio-side .contact-button {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-side .contact-link:hover .contact-inner {
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+      0 2px 8px rgba(20, 25, 35, 0.1);
+  }
+
+  .portfolio-side .contact-link:hover .contact-button {
+    background: transparent;
+  }
+}
+
+html[data-theme="dark"] .portfolio-side .contact-inner {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="dark"] .portfolio-side .contact-button {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .portfolio-side .contact-link:hover .contact-inner {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+
+  html[data-theme="dark"] .portfolio-side .contact-link:hover .contact-button {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.designathon-card .designathon-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1920 / 638;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Project actions read as links, with a quiet color change on hover. */
+.case-header .next-btn1,
+.case-header .next-btn1:hover,
+.case-header .next-btn-container,
+.case-header .next-btn1:hover .next-btn-container {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.case-header .next-btn1 .case-link {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #555 !important;
+  font-weight: 500;
+  transition: color 160ms ease;
+}
+
+.case-header .next-btn1:hover .case-link,
+.case-header .next-btn1:focus-visible .case-link {
+  background: transparent !important;
+  color: #155dfc !important;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .case-header .next-btn1 .case-link {
+  color: #bdbdbd !important;
+}
+html[data-theme="dark"] .case-header .next-btn1:hover .case-link,
+html[data-theme="dark"] .case-header .next-btn1:focus-visible .case-link {
+  color: #8aafff !important;
+}
+
+.hover-play-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #707070;
+  font-size: 0.6875rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hover-play-badge .hover-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.hover-play-badge .hover-icon path { fill: currentColor; }
+.hover-play-badge [data-play-label] {
+  width: auto;
+  height: auto;
+  display: inline;
+}
+#case5 { position: relative; }
+#case5 > .hover-play-badge {
+  position: absolute;
+  top: 3.5rem;
+  left: 1rem;
+  z-index: 1;
+}
+html[data-theme="dark"] .hover-play-badge { color: #bdbdbd; }
+@media (hover: none) {
+  .hover-play-badge { display: none; }
+}
+
+/* These previews have white artwork, so keep their card surfaces continuous. */
+html[data-theme="dark"] .designathon-card,
+html[data-theme="dark"] .cases-column > #case5,
+html[data-theme="dark"] .cases-column > .illustrations-card {
+  background-color: #fff;
+  color: #101010;
+}
+html[data-theme="dark"] :is(.designathon-card, #case5, .illustrations-card) .case-header h4 {
+  color: #101010;
+}
+html[data-theme="dark"] :is(.designathon-card, #case5, .illustrations-card) .case-header .next-btn1 .case-link {
+  color: #555 !important;
+}
+html[data-theme="dark"] :is(.designathon-card, #case5, .illustrations-card) .case-header .next-btn1:is(:hover, :focus-visible) .case-link {
+  color: #155dfc !important;
+}
+html[data-theme="dark"] #case5 .hover-play-badge { color: #707070; }
+
+html[data-theme="dark"] .bio-mark--textron .bio-mark-logo {
+  filter: brightness(1.8) saturate(1.2);
+}
+
+.archive-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.archive-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 13px;
+  background: #fff;
+  color: #666;
+}
+
+.archive-heading-copy {
+  min-width: 0;
+}
+
+.archive-heading-copy h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.3px;
+}
+
+.archive-heading-copy p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  opacity: 0.6;
+}
+
+html[data-theme="dark"] .archive-icon {
+  background: #2a2a2a;
+  color: #aaa;
+}
+
+.archive-navigation {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.archive-arrow {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  opacity: 0.5;
+  cursor: pointer;
+}
+.archive-arrow:disabled { opacity: 0.2; cursor: default; }
+.archive-arrow:not(:disabled):hover { opacity: 0.9; }
+.archive-arrow:focus-visible, .archive-track:focus-visible {
+  outline: 2px solid #6b4a2e;
+  outline-offset: 2px;
+}
+.archive-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: 0 0 1rem;
+  scrollbar-width: thin;
+}
+.archive-track > .columns-container,
+.archive-track > .columns-container > .cases-column {
+  display: contents;
+}
+.archive-track .cases-column > :is(div, section),
+.archive-track > .designathon-card {
+  flex: 0 0 min(340px, 85vw);
+  width: min(340px, 85vw);
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+}
+.archive-track .cases-column > .hidden { display: none; }
+@media (min-width: 768px) {
+  .archive-track .cases-column > .md\:flex { display: flex; }
+}
+.archive-track .playbis-phone {
+  width: min(100%, 155px);
+}
+.archive-track #case-wr-scaling .svg-container { height: 180px; }
+
+/* Archive previews use the same compact surfaces and captions as the rows above. */
+.archive-track {
+  gap: 0.625rem;
+  scrollbar-width: none;
+  padding: 0.5rem 1rem 1rem 0;
+  scroll-padding-inline: 0 1rem;
+}
+.archive-track::-webkit-scrollbar { display: none; }
+.archive-track .cases-column > :is(div, section),
+.archive-track > .designathon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-basis: min(320px, 85vw);
+  width: min(320px, 85vw);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  overflow: visible;
+}
+.archive-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 262px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+.archive-preview > img,
+.archive-preview > video,
+.archive-preview > a:has(> img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.archive-preview > img[src$="case1_2.webp"] {
+  box-sizing: border-box;
+  padding: 14px;
+  object-fit: contain;
+}
+.archive-workplace-card .archive-preview {
+  height: auto;
+  aspect-ratio: 482 / 357;
+}
+.archive-workplace-card .archive-preview > img {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.archive-workplace-card .archive-preview > img[src$="case5_2.webp"] { display: none; }
+.archive-airpods-card .archive-preview {
+  height: auto;
+  aspect-ratio: 482 / 475;
+}
+.archive-airpods-card .archive-preview > img {
+  box-sizing: border-box;
+  padding: 12px;
+  object-fit: contain;
+}
+.archive-preview-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  border-radius: inherit;
+}
+.archive-title-link { color: inherit; text-decoration: none; }
+.archive-title-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.archive-preview > a > img { width: 100%; height: 100%; object-fit: cover; }
+.archive-preview .designathon-crop {
+  position: relative;
+  width: calc(100% - 32px);
+  height: calc(100% - 32px);
+  flex: none;
+  margin: 16px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.archive-preview .designathon-crop > video.designathon-preview {
+  /* The fifth wireframe ends at about 69.8% of the source frame. */
+  width: 143.2%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  flex: none;
+  object-fit: cover;
+  object-position: left center;
+}
+.archive-preview .playbis-phone { width: auto; height: 94%; margin: 0; }
+.archive-preview .custom-embla { width: 100%; height: 100%; }
+.archive-preview .custom-embla__container,
+.archive-preview .custom-embla__slide { height: 100%; }
+.archive-preview .bcard { transform: scale(0.62); transform-origin: top center; }
+.archive-preview .hover-play-badge { position: absolute; top: 0.75rem; right: 0.75rem; left: auto; z-index: 2; }
+.archive-track .case-header {
+  order: 1;
+  min-height: 1rem;
+  padding: 0 2px !important;
+  gap: 0.5rem;
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.archive-track .case-header h4 { margin: 0; font-size: inherit; font-weight: 500; line-height: inherit; }
+.archive-track .designathon-card .case-header { justify-content: flex-start; align-items: center; gap: 0.6rem; }
+.archive-track .designathon-card .case-header > .next-btn1 { display: inline-flex !important; width: auto; overflow: visible; }
+.archive-track .designathon-card .case-header > .next-btn1 .next-btn-container,
+.archive-track .designathon-card .case-header > .next-btn1 .case-link { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; color: #526fce !important; font-size: inherit; line-height: inherit; }
+.archive-track .designathon-card .case-header > span { display: none !important; }
+.archive-track .designathon-card .archive-link-icon { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme="dark"] .archive-track .designathon-card .case-header > .next-btn1 .case-link { color: #9db3ff !important; }
+html[data-theme="dark"] .archive-track .case-header,
+html[data-theme="dark"] .archive-track .case-header h4 { color: rgba(255, 255, 255, 0.65); }
+.archive-dots { display: flex; align-items: center; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,.6); }
+.archive-dot { width: 10px; height: 18px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.archive-dot::after { content: ""; display: block; width: 5px; height: 5px; margin: auto; border-radius: 50%; background: currentColor; opacity: .3; }
+.archive-dot.is-active::after { opacity: 1; }
+.archive-dot:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 50%; }
+html[data-theme="dark"] .archive-dots { background: rgba(255,255,255,.1); }
+
+/* The three benefit designs are independent archive previews. */
+.archive-track .cases-column > .archive-benefit-item {
+  flex-basis: min(250px, 70vw);
+  width: min(250px, 70vw);
+}
+.archive-preview > .bcard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  transform: none;
+}
+.archive-preview > .bcard:hover { transform: none; }
+.archive-preview > .bcard .topIcon {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 112px;
+  height: auto;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.archive-preview > .bcard:hover .topIcon { transform: translateX(-50%) translateY(-4px); }
+.archive-preview > .bcard h2 {
+  position: relative;
+  z-index: 1;
+  margin: 58px 0 0;
+  padding: 0 10px;
+  font-size: 24px;
+  line-height: 1.1;
+  transform: none;
+}
+.archive-preview > .bcard video {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 68%;
+  object-fit: cover;
+  margin: 0;
+}
+.archive-preview > .bcard > button {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 2;
+  margin: 0 !important;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.8);
+}
+
+.archive-track > .designathon-card {
+  flex-basis: min(600px, 85vw);
+  width: min(600px, 85vw);
+}
+
+/* Only one of the responsive folder videos should be visible at a time. */
+.archive-preview > video.hidden { display: none; }
+@media (min-width: 768px) {
+  .archive-preview > video.hidden.md\:block { display: block; }
+  .archive-preview > video.md\:hidden { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .portfolio-page .archive-track {
+    width: calc(100% + var(--portfolio-underlap) + var(--portfolio-bleed));
+    margin-left: calc(var(--portfolio-underlap) * -1);
+    padding-left: var(--portfolio-underlap);
+    padding-right: var(--portfolio-bleed);
+    scroll-padding-left: var(--portfolio-underlap);
+  }
+}
+
+.archive-preview .playbis-phone {
+  align-self: flex-start;
+  margin-top: 12px;
+  transform: scale(1.33);
+  transform-origin: top center;
+}
+
+.archive-benefit-slides { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.archive-preview .archive-benefit-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: none;
+  transition: opacity 350ms ease;
+}
+.archive-preview .archive-benefit-slide.is-active { opacity: 1; }
+.archive-preview .archive-benefit-slide:hover { transform: none; }
+.archive-preview .archive-benefit-slide .topIcon { position: absolute; top: -8px; left: 50%; width: 90px; height: 90px; margin: 0; transform: translateX(-50%); }
+.archive-preview .archive-benefit-slide h2 { position: relative; z-index: 1; margin: 58px 0 0; padding: 0 12px; font-size: 22px; line-height: 1.1; transform: none; }
+.archive-preview .archive-benefit-slide video { position: absolute; inset: auto 0 0; width: 100%; height: 67%; object-fit: cover; margin: 0; }
+.archive-preview .archive-benefit-slide > button { display: none !important; }
+.archive-benefit-controls { display: flex; align-items: center; gap: 5px; padding: 5px; }
+.archive-benefit-controls button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: currentColor; opacity: .3; cursor: pointer; }
+.archive-benefit-controls button.is-active { opacity: 1; }
+.archive-benefit-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .archive-preview .archive-benefit-slide { transition: none; } }
+
+/* Legacy fixed heights must not add empty space beneath the archive row. */
+.archive-track .cases-column > :is(div, section),
+.archive-track > .designathon-card { height: auto; min-height: 0; }
+.portfolio-page { padding-bottom: 1rem; }
+
+/* Center the selected benefit with neighboring designs visible on each side. */
+.archive-benefit-slides {
+  background: #fff;
+  perspective: 900px;
+  perspective-origin: center;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.archive-benefit-slides:active { cursor: grabbing; }
+.archive-benefit-slides video { pointer-events: none; }
+.archive-preview .archive-benefit-slide {
+  top: 12%;
+  bottom: auto;
+  left: calc(50% + var(--archive-drag-x, 0px));
+  width: 60%;
+  height: 72%;
+  overflow: visible;
+  opacity: 1;
+  z-index: 1;
+  transform: translateX(-50%);
+  transform-style: preserve-3d;
+  transition: left 500ms cubic-bezier(.22, .75, .25, 1), transform 500ms cubic-bezier(.22, .75, .25, 1), opacity 250ms ease;
+}
+.archive-preview .archive-benefit-slide.is-active { z-index: 2; }
+.archive-preview .archive-benefit-slide[data-position="previous"] { left: calc(-12% + var(--archive-drag-x, 0px)); transform: translateX(-50%) rotateY(22deg) scale(.94) translateZ(-24px); }
+.archive-preview .archive-benefit-slide[data-position="next"] { left: calc(112% + var(--archive-drag-x, 0px)); transform: translateX(-50%) rotateY(-22deg) scale(.94) translateZ(-24px); }
+.archive-preview .archive-benefit-slide[data-position="hidden-previous"] { left: calc(-70% + var(--archive-drag-x, 0px)); opacity: 0; pointer-events: none; }
+.archive-preview .archive-benefit-slide[data-position="hidden-next"] { left: calc(170% + var(--archive-drag-x, 0px)); opacity: 0; pointer-events: none; }
+.archive-benefit-slides.is-dragging .archive-benefit-slide { transition: none !important; }
+.archive-preview .archive-benefit-slide[data-position="previous"],
+.archive-preview .archive-benefit-slide[data-position="next"] { cursor: pointer; }
+.archive-preview .archive-benefit-slide:hover { transform: translateX(-50%); }
+.archive-preview .archive-benefit-slide[data-position="previous"]:hover { transform: translateX(-50%) rotateY(22deg) scale(.94) translateZ(-24px); }
+.archive-preview .archive-benefit-slide[data-position="next"]:hover { transform: translateX(-50%) rotateY(-22deg) scale(.94) translateZ(-24px); }
+.archive-preview .archive-benefit-slide .topIcon,
+.archive-preview .archive-benefit-slide:hover .topIcon {
+  top: -12px;
+  width: 70px;
+  height: auto;
+  transform: translateX(-50%);
+}
+.archive-preview .archive-benefit-slide .topIcon > path:not(:first-child) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 500ms cubic-bezier(.22, .75, .25, 1);
+}
+.archive-preview .archive-benefit-slide.is-active .topIcon > path:not(:first-child) { transform: translateY(-16px); }
+.archive-preview .archive-benefit-slide h2 { margin-top: 28px; font-size: 16px; }
+.archive-preview .archive-benefit-slide video { height: 69%; }
+.archive-benefit-controls {
+  position: absolute;
+  z-index: 3;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #292929;
+  gap: 6px;
+}
+.archive-benefit-controls button {
+  position: relative;
+  overflow: hidden;
+  width: 24px;
+  height: 6px;
+  border-radius: 999px;
+  background: #dcdcdc;
+  opacity: 1;
+}
+.archive-benefit-controls button > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #303030;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.archive-benefit-controls button.is-active > span {
+  animation: archive-benefit-progress var(--archive-rotation-duration, 4500ms) linear forwards;
+}
+.archive-benefit-controls.is-paused button > span { animation-play-state: paused; }
+@keyframes archive-benefit-progress { to { transform: scaleX(1); } }
+html[data-theme="dark"] .archive-benefit-slides { background: #2a2a2a; }
+html[data-theme="dark"] .archive-benefit-slide .topIcon > path:first-child { fill: #2a2a2a; }
+html[data-theme="dark"] .archive-benefit-controls button { background: #686868; }
+html[data-theme="dark"] .archive-benefit-controls button > span { background: #f3f3f3; }
+
+/* Wood&Room logo motion plays continuously; expose a discreet pause/play control on hover. */
+#case4 .hover-play-badge { display: none !important; }
+#case4 .archive-video-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #222;
+  background: #e5e5e5;
+  box-shadow: none;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .18s ease;
+}
+#case4:hover .archive-video-toggle,
+#case4:focus-within .archive-video-toggle { opacity: 1; }
+#case4 .archive-video-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#case4 .archive-video-toggle svg:has(path[d^="m8"]) { fill: currentColor; stroke: none; }
+#case4 .archive-preview .archive-video-toggle { position: absolute; }
+@media (hover: none) {
+  #case4 .archive-video-toggle { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #case4 .archive-video-toggle { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-preview .archive-benefit-slide { transition: none; }
+}

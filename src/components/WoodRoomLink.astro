@@ -70,6 +70,7 @@ const SCREEN_CARDS = [
 const DOT_LABELS = [
   "Logo scalability",
   SCREEN_CARDS[0].label,
+  "Pricing card",
   "Logo animation",
   ...SCREEN_CARDS.slice(1).map((c) => c.label),
   "Benefit cards",
@@ -93,12 +94,12 @@ const DOT_LABELS = [
       </span>
       <span class="flex min-w-0 flex-col justify-center gap-1.5">
         <span
-          class="truncate text-[18px] font-semibold leading-none tracking-[-0.3px] text-black"
+          class="truncate text-[16px] font-medium leading-none tracking-[-0.3px] text-black"
         >
           Wood&Room
         </span>
         <span
-          class="truncate text-[11px] font-normal leading-none text-black opacity-60"
+          class="truncate text-[12px] font-normal leading-none text-black opacity-60"
         >
           Brand, web &amp; 3D design for kids furniture
         </span>
@@ -130,7 +131,7 @@ const DOT_LABELS = [
         </svg>
       </button>
       <div
-        class="wr-dots flex items-center rounded-full bg-black/[0.06] px-1.5 py-0.5"
+        class="wr-dots flex items-center rounded-full bg-white/60 dark:bg-white/10 px-1.5 py-0.5"
         role="tablist"
         aria-label="Preview pagination"
       >
@@ -185,7 +186,7 @@ const DOT_LABELS = [
           <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform hover:-translate-y-1.5">
             <WrBenefitCards client:visible />
           </div>
-          <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45">
+          <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
             3D Benefit cards
           </span>
         </div>
@@ -196,7 +197,7 @@ const DOT_LABELS = [
           <div
             role="listitem"
             class="flex shrink-0 flex-col gap-2"
-            style={`width: ${card.width}px; order: ${card.id === "home" ? 0 : 2}`}
+            style={`width: ${card.width}px; order: ${card.id === "home" ? 0 : 3}`}
           >
             <div
               class:list={[
@@ -210,18 +211,25 @@ const DOT_LABELS = [
                 width={card.src.width}
                 height={card.src.height}
                 alt={card.alt}
-                loading="lazy"
+                loading={card.id === "home" ? "eager" : "lazy"}
                 decoding="async"
               />
             </div>
-            <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45">
+            <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
               {card.label}
             </span>
           </div>
         ))
       }
 
-      {/* Logo hover → play / freeze moss animation */}
+      <div role="listitem" class="flex shrink-0 flex-col gap-2" style="width: 170px; order: 1">
+        <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white p-3">
+          <img class="block size-full object-contain" src="/img/wrcards/pricingcard.png" width="299" height="461" alt="Wood&Room pricing card showing an assembled set total" loading="lazy" decoding="async" />
+        </div>
+        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">Pricing card</span>
+      </div>
+
+      {/* Looping logo animation */}
       <div
         role="listitem"
         class="wr-logo-item flex shrink-0 flex-col gap-2"
@@ -231,16 +239,13 @@ const DOT_LABELS = [
           class="wr-squircle wr-squircle--card wr-logo-card group relative flex h-[262px] flex-col overflow-hidden bg-white p-3 [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform"
         >
           <div class="flex justify-end">
-            <span
-              class="wr-live-badge inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2 py-1 text-[11px] leading-none tracking-tight text-black/65"
-            >
-              <svg class="wr-live-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle class="wr-live-ring" cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.1" stroke-dasharray="1.2 2.2" />
-                <circle class="wr-live-ring wr-live-ring--inner" cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1" stroke-dasharray="0.8 1.7" />
-                <circle cx="8" cy="8" r="1.55" fill="currentColor" />
+            <button class="wr-logo-toggle" type="button" aria-label="Play logo animation">
+              <svg class="wr-logo-toggle-icon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path class="wr-logo-play-icon" d="M5 3.2v9.6L12 8 5 3.2Z" />
+                <path class="wr-logo-pause-icon" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" />
               </svg>
-              <span>Hover to play</span>
-            </span>
+              <span>Play</span>
+            </button>
           </div>
           <div
             class="relative mt-1 flex min-h-0 flex-1 items-center justify-center overflow-hidden"
@@ -251,7 +256,7 @@ const DOT_LABELS = [
               loop
               playsinline
               webkit-playsinline
-              preload="auto"
+              preload="none"
               poster={logoPoster.src}
               aria-label="Wood&Room logo animation"
             >
@@ -260,7 +265,7 @@ const DOT_LABELS = [
             </video>
           </div>
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45">
+        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
           Logo
         </span>
       </div>
@@ -282,7 +287,7 @@ const DOT_LABELS = [
             decoding="async"
           />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45">
+        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
           Benefit cards
         </span>
       </div>
@@ -298,7 +303,7 @@ const DOT_LABELS = [
         >
           <WrScalingCard client:visible />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45">
+        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
           Logo scalability
         </span>
       </div>
@@ -517,7 +522,7 @@ const DOT_LABELS = [
   }
 
   .wr-logo-item {
-    order: 1;
+    order: 2;
   }
 
   .wr-scaling-item {
@@ -560,49 +565,24 @@ const DOT_LABELS = [
     display: none;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .wr-logo-card:hover .wr-live-badge {
-      color: rgba(107, 74, 46, 0.95);
-    }
+  .wr-logo-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.4rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #6b4a2e;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
   }
+  .wr-logo-toggle:hover { background: rgba(107, 74, 46, 0.08); }
+  .wr-logo-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .wr-logo-pause-icon, .wr-logo-toggle.is-playing .wr-logo-play-icon { display: none; }
+  .wr-logo-toggle.is-playing .wr-logo-pause-icon { display: block; }
 
-  :global(.wr-live-badge) {
-    background-color: transparent !important;
-    box-shadow: none;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  :global(.wr-live-icon) {
-    flex: none;
-    overflow: visible;
-  }
-
-  :global(.wr-live-ring) {
-    transform-origin: 8px 8px;
-    animation: wr-live-pulse 1.8s ease-in-out infinite;
-  }
-
-  :global(.wr-live-ring--inner) {
-    animation-delay: -0.65s;
-  }
-
-  @keyframes wr-live-pulse {
-    0%,
-    100% {
-      opacity: 0.52;
-      transform: scale(0.88);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.08);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(.wr-live-ring) {
-      animation: none;
-    }
-  }
 </style>
 
 <script>
@@ -621,11 +601,7 @@ const DOT_LABELS = [
 
     const ac = new AbortController();
     const { signal } = ac;
-    let logoPauseTimer = null;
-    root._wrCleanup = () => {
-      ac.abort();
-      if (logoPauseTimer != null) window.clearTimeout(logoPauseTimer);
-    };
+    root._wrCleanup = () => ac.abort();
 
     function getDots() {
       return [...root.querySelectorAll(".wr-dot")];
@@ -730,58 +706,41 @@ const DOT_LABELS = [
 
     setActive(getActive());
 
-    // Logo card: first frame by default; play on hover, then coast briefly on leave.
-    const logoCard = root.querySelector(".wr-logo-card");
+    // Play while visible, but never restart after the visitor pauses it.
     const logoVideo = root.querySelector(".wr-logo-video");
-    const canHover = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (logoVideo instanceof HTMLVideoElement) {
-      logoVideo.muted = true;
-      logoVideo.defaultMuted = true;
-      logoVideo.playsInline = true;
-
-      const showFirstFrame = () => {
-        try {
-          logoVideo.pause();
-          logoVideo.currentTime = 0;
-        } catch {
-          /* ignore seek before ready */
-        }
+    const logoToggle = root.querySelector(".wr-logo-toggle");
+    if (logoVideo instanceof HTMLVideoElement && logoToggle instanceof HTMLButtonElement) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let wantsPlayback = !reducedMotion;
+      let visible = false;
+      const updateControl = () => {
+        const playing = !logoVideo.paused;
+        logoToggle.classList.toggle("is-playing", playing);
+        logoToggle.setAttribute("aria-label", playing ? "Pause logo animation" : "Play logo animation");
+        const label = logoToggle.querySelector("span");
+        if (label) label.textContent = playing ? "Pause" : "Play";
       };
+      const play = () => logoVideo.play().catch(updateControl);
+      logoVideo.addEventListener("play", updateControl, { signal });
+      logoVideo.addEventListener("pause", updateControl, { signal });
+      logoToggle.addEventListener("click", () => {
+        wantsPlayback = logoVideo.paused;
+        if (wantsPlayback) play();
+        else logoVideo.pause();
+      }, { signal });
 
-      const onReady = () => showFirstFrame();
-      if (logoVideo.readyState >= 1) onReady();
-      else logoVideo.addEventListener("loadedmetadata", onReady, { once: true, signal });
-
-      if (canHover && !reduceMotion) {
-        logoCard?.addEventListener(
-          "pointerenter",
-          () => {
-            if (logoPauseTimer != null) {
-              window.clearTimeout(logoPauseTimer);
-              logoPauseTimer = null;
-            }
-            logoVideo.play().catch(() => {});
-          },
-          { signal },
-        );
-
-        logoCard?.addEventListener(
-          "pointerleave",
-          () => {
-            logoPauseTimer = window.setTimeout(() => {
-              logoVideo.pause();
-              logoPauseTimer = null;
-            }, 650);
-          },
-          { signal },
-        );
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible && wantsPlayback) play();
+          else logoVideo.pause();
+        }, { threshold: 0.25 });
+        observer.observe(logoVideo);
+        signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+      } else if (wantsPlayback) {
+        play();
       }
+      updateControl();
     }
   }
 

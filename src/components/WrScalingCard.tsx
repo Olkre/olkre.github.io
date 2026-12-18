@@ -114,6 +114,15 @@ export default function WrScalingCard() {
   );
 
   useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setSwapped(root.dataset.theme === "dark");
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (renderedLevel.current === level) return;
 
     const path = pathRef.current;

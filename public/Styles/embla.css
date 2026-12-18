@@ -131,6 +131,10 @@
   object-fit: cover;
 }
 
+.playbis-phone .playbis-ios-fallback { display: none; object-fit: cover; }
+.playbis-phone.is-ios video { display: none; }
+.playbis-phone.is-ios .playbis-ios-fallback { display: block; }
+
 .playbis-phone .embla__dots {
   display: flex;
   position: absolute;
@@ -143,6 +147,7 @@
 }
 
 .playbis-phone .embla__dot {
+  position: relative;
   flex: 1;
   margin: 0;
   padding: 0;
@@ -153,13 +158,22 @@
 .playbis-phone .embla__dot::before {
   content: "";
   display: block;
-  height: 3px;
+  height: 2px;
   border-radius: 3px;
   background: #ffffff40;
 }
 
-.playbis-phone .embla__dot.is-selected::before {
+.playbis-phone .embla__dot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  border-radius: 3px;
   background: #fff;
+  transform: translateY(-50%) scaleX(var(--story-progress, 0));
+  transform-origin: left;
 }
 
 @keyframes spin {
@@ -271,4 +285,67 @@
 
 .custom-embla__dot.is-selected {
   background: #333;
+}
+
+/* Match the Wood&Room preview controls in each case header. */
+.slide-pagination {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.slide-pagination .slide-pagination__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.slide-pagination__dots {
+  display: flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.slide-pagination .slide-pagination__dot {
+  position: relative;
+  width: 10px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.slide-pagination__dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+  transform: translate(-50%, -50%);
+  transition: background-color 160ms ease-out, transform 160ms ease-out;
+}
+.slide-pagination__dot.is-active::before {
+  background: #111;
+  transform: translate(-50%, -50%) scale(1.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .slide-pagination__arrow:hover { color: rgba(0, 0, 0, 0.8); }
+  .slide-pagination__dot:hover::before { background: rgba(0, 0, 0, 0.45); }
+  .slide-pagination__dot.is-active:hover::before { background: #111; }
+}
+.slide-pagination button:focus-visible {
+  outline: 2px solid #6b4a2e;
+  outline-offset: 1px;
 }

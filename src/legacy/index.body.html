@@ -239,6 +239,27 @@
         <div id="content" class="portfolio-main min-w-0 w-full">
       <!--GYM_APP_LINK-->
 
+      <section class="archive-section" aria-labelledby="archive-heading">
+        <header class="archive-header">
+          <div class="archive-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4.5 3.5A2.5 2.5 0 0 0 2 6v1.5A1.5 1.5 0 0 0 3.5 9h17A1.5 1.5 0 0 0 22 7.5V6a2.5 2.5 0 0 0-2.5-2.5h-15ZM4 10v7.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5V10H4Zm5.5 2.5h5a.9.9 0 0 1 0 1.8h-5a.9.9 0 0 1 0-1.8Z" fill-rule="evenodd" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <div class="archive-heading-copy">
+            <h2 id="archive-heading">Archive</h2>
+            <p>Experiments, 3D explorations &amp; other projects</p>
+          </div>
+          <div class="archive-navigation" aria-label="Archive navigation">
+            <button type="button" class="archive-arrow archive-arrow--prev" aria-label="Previous archive projects" disabled>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <button type="button" class="archive-arrow archive-arrow--next" aria-label="Next archive projects">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+        </header>
+      <div class="archive-track" role="region" aria-label="Archive projects" tabindex="0">
       <div
         class="columns-container w-full flex-col flex lg:flex-row gap-4 content-center"
       >
@@ -247,41 +268,16 @@
         >
           <div
             id="case1"
-            class="case-container duration-700 gap-2 md:flex hidden flex-col max-w-4xl lg:w-full overflow-hidden"
+            class="case-container duration-700 gap-2 flex flex-col max-w-4xl lg:w-full overflow-hidden"
           >
             <div
               class="case-header w-full pb-1 flex justify-between items-center p-3"
             >
               <h4>Playbis 3D stories</h4>
-              <div class="inline-flex gap-1">
-                <button
-                  class="next-btn1 embla__button--prev group w-fit flex-none transition-all duration-300 overflow-visible p-0 rounded-full"
-                >
-                  <div
-                    class="next-btn-container w-full h-full p-0.5 rounded-full duration-300 bg-white border border-gray-100"
-                  >
-                    <div
-                      class="case-link next-btn-content border-0 w-full h-full text-sm justify-center text-[#101010] bg-white items-center font-medium inline-flex overflow-hidden px-2 py-0 rounded-full"
-                      style="border: 0 !important"
-                    >
-                      <span>←</span>
-                    </div>
-                  </div>
-                </button>
-                <button
-                  class="next-btn1 embla__button--next group w-fit transition-all duration-300 overflow-visible p-0 rounded-full"
-                >
-                  <div
-                    class="next-btn-container transition-all w-full h-full p-0.5 rounded-full duration-300 bg-white border border-gray-100"
-                  >
-                    <div
-                      class="case-link cl-level-3 transition-all next-btn-content border-0 w-full h-full text-sm justify-center text-[#101010] bg-white items-center font-medium inline-flex overflow-hidden px-2 py-0 rounded-full"
-                      style="border: 0 !important"
-                    >
-                      Next slide <span class="ms-1">→</span>
-                    </div>
-                  </div>
-                </button>
+              <div class="slide-pagination" aria-label="Playbis slide controls">
+                <button type="button" class="slide-pagination__arrow embla__button--prev" aria-label="Previous slide"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+                <div class="slide-pagination__dots" data-pagination="embla" role="group" aria-label="Choose Playbis slide"></div>
+                <button type="button" class="slide-pagination__arrow embla__button--next" aria-label="Next slide"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
               </div>
             </div>
             <div class="playbis-phone">
@@ -301,6 +297,7 @@
                         <source src="/images/case7/7_1.mp4" type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
+                      <img class="playbis-ios-fallback" data-src="/images/case7/7_1.gif" alt="" aria-hidden="true" />
                       <img src="/images/case7/screen1.webp" alt="" />
                     </div>
                   </div>
@@ -317,6 +314,7 @@
                         <source src="/images/case7/7_2.mp4" type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
+                      <img class="playbis-ios-fallback" data-src="/images/case7/7_2.gif" alt="" aria-hidden="true" />
                       <img src="/images/case7/screen2.webp" alt="" />
                     </div>
                   </div>
@@ -333,6 +331,7 @@
                         <source src="/images/case7/7_3.mp4" type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
+                      <img class="playbis-ios-fallback" data-src="/images/case7/7_3.gif" alt="" aria-hidden="true" />
                       <img src="/images/case7/screen3.webp" alt="" />
                     </div>
                   </div>
@@ -349,6 +348,7 @@
                         <source src="/images/case7/bg.mp4" type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
+                      <img class="playbis-ios-fallback" data-src="/images/case7/bg.gif" alt="" aria-hidden="true" />
                       <img src="/images/case7/screen4.webp" alt="" />
                     </div>
                   </div>
@@ -364,6 +364,7 @@
                         <source src="/images/case7/bg.mp4" type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
+                      <img class="playbis-ios-fallback" data-src="/images/case7/bg.gif" alt="" aria-hidden="true" />
                       <img src="/images/case7/screen5.webp" alt="" />
                     </div>
                   </div>
@@ -387,8 +388,8 @@
               style="z-index: 100"
             >
               <h4>Wood&Room Logo</h4>
-              <button
-                class="bg-black/5 flex items-center gap-1 px-1 pe-2 backdrop-blur-lg rounded-3xl text-sm tracking-tighter text-black/80"
+              <span
+                class="hover-play-badge"
               >
                 <svg
                   class="hover-icon"
@@ -406,12 +407,12 @@
                 </svg>
 
                 <span
-                  id="hover-play-text"
+                  data-play-label
                   class="transition-all duration-500 w-20 h-6 flex items-center text-center"
                 >
                   Hover to Play
                 </span>
-              </button>
+              </span>
               <a class="case-link hidden" href="##"> Hover to play </a>
             </div>
 
@@ -449,49 +450,10 @@
           >
             <div class="case-header w-full p-4 pb-1 flex justify-between">
               <h4>3D Benefit cards</h4>
-              <div class="flex inline-flex" style="z-index: 1000">
-                <button
-                  class="next-btn1 custom-embla__button--prev group w-fit flex-none transition-all duration-300 overflow-visible p-0 rounded-full"
-                >
-                  <div
-                    class="next-btn-container w-full h-full p-0.5 rounded-full duration-300 bg-white border border-gray-100"
-                  >
-                    <div
-                      class="case-link next-btn-content border-0 w-full h-full text-sm justify-center text-[#101010] bg-white items-center font-medium inline-flex overflow-hidden px-2 py-0 rounded-full"
-                      style="border: 0 !important"
-                    >
-                      <span>←</span>
-                    </div>
-                  </div>
-                </button>
-                <button
-                  class="next-btn1 custom-embla__button--next group w-fit transition-all duration-300 overflow-visible p-0 rounded-full"
-                >
-                  <div
-                    class="next-btn-container transition-all w-full h-full p-0.5 rounded-full duration-300 bg-white border border-gray-100"
-                  >
-                    <div
-                      class="case-link cl-level-3 transition-all next-btn-content border-0 w-full h-full text-sm justify-center text-[#101010] bg-white items-center font-medium inline-flex overflow-hidden px-2 py-0 rounded-full"
-                      style="border: 0 !important"
-                    >
-                      Next slide <span class="ms-1">→</span>
-                    </div>
-                  </div>
-                </button>
-              </div>
-              <div class="hidden" style="z-index: 1000">
-                <button
-                  class="case-link custom-embla__button--prev"
-                  target="_blank"
-                >
-                  <i>←</i>
-                </button>
-                <button
-                  class="case-link custom-embla__button--next"
-                  target="_blank"
-                >
-                  Next slide <i>→</i>
-                </button>
+              <div class="slide-pagination" aria-label="benefit card slide controls">
+                <button type="button" class="slide-pagination__arrow custom-embla__button--prev" aria-label="Previous slide"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+                <div class="slide-pagination__dots" data-pagination="custom-embla" role="group" aria-label="Choose benefit card slide"></div>
+                <button type="button" class="slide-pagination__arrow custom-embla__button--next" aria-label="Next slide"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
               </div>
             </div>
             <div class="custom-embla" id="myCustomCarousel">
@@ -505,6 +467,7 @@
                       xmlns="http://www.w3.org/2000/svg"
                       width="194"
                       height="103"
+                      viewBox="0 0 194 103"
                       fill="none"
                       class="topIcon transition-transform duration-300"
                     >
@@ -778,45 +741,12 @@
             <!-- <img src="/images/case2.png" /> -->
           </section>
 
-          <div if="case7" class="gap-2 flex flex-col">
-            <div class="case-header w-full p-4 pb-1 flex justify-between">
-              <h4>Sasha's Gym App</h4>
-              <a
-                target="_blank"
-                href="https://sgym.fyi"
-                rel="noopener noreferrer"
-                class="md:block hidden next-btn1 embla__button--next group w-fit transition-all duration-300 overflow-visible p-0 rounded-full"
-              >
-                <div
-                  class="next-btn-container transition-all w-full h-full p-0.5 rounded-full duration-300 bg-white border border-gray-100"
-                >
-                  <div
-                    class="case-link cl-level-3 transition-all next-btn-content border-0 w-full h-full text-sm justify-center text-[#101010] bg-white items-center font-medium inline-flex overflow-hidden px-2 py-0 rounded-full"
-                    style="border: 0 !important"
-                  >
-                    sgym.fyi <span class="ms-1">→</span>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <a
-              href="https://sgym.fyi"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group block overflow-hidden rounded-lg rounded-b-3xl [transform:translateZ(0)] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-400"
-            >
-              <img
-                src="/img/sashagym.webp"
-                class="w-full block origin-center transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.06]"
-                alt="Sasha's Gym App — open sgym.fyi"
-              />
-            </a>
-          </div>
+
         </div>
       </div>
 
       <div
-        class="case-card p-2 pt-1 bg-white rounded-4xl mt-4 lg:h-[340px] xs:h-[200px] md:h-[260px] max-w-xl lg:max-w-full mx-auto"
+        class="case-card designathon-card p-2 pt-1 bg-white rounded-4xl mt-4 max-w-xl lg:max-w-full mx-auto"
       >
         <div class="case-header w-full p-4 pb-1 flex justify-between">
           <h4>Designathon Entry</h4>
@@ -833,7 +763,8 @@
                   class="case-link cl-level-3 transition-all next-btn-content border-0 w-full h-full text-sm justify-center text-[#101010] bg-white items-center font-medium inline-flex overflow-hidden px-2 py-0 rounded-full"
                   style="border: 0 !important"
                 >
-                  Prototype and Case <span class="ms-1">→</span>
+                  Case
+                  <svg class="archive-link-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
                 </div>
               </div>
             </a>
@@ -842,16 +773,8 @@
           </a>
         </div>
         <video
-          class="lg:pt-0 pt-12 mt-[-40px] lg:mt-0 rounded-3xl"
-          style="
-            /* margin-top: -112.5px; */
-            margin-left: 5px;
-            user-select: none;
-            -webkit-user-drag: none;
-            user-drag: none;
-            pointer-events: none;
-            clip-path: inset(1% 0 0% 0);
-          "
+          class="designathon-preview block w-full rounded-3xl"
+          aria-hidden="true"
           muted
           loop
           autoplay
@@ -891,8 +814,8 @@
             
             </div>
             <!-- <img src="/images/case2.png" /> -->
-            <button
-              class="absolute bg-black/5 flex items-center gap-1 mt-16 ms-3 px-1 pe-2 rounded-3xl text-sm tracking-tighter text-gray-500"
+            <span
+              class="hover-play-badge"
             >
               <svg
                 class="hover-icon"
@@ -910,12 +833,12 @@
               </svg>
 
               <span
-                id="hover-play-text"
+                data-play-label
                 class="transition-opacity duration-500 hover-play-text"
               >
                 Hover to Play
               </span>
-            </button>
+            </span>
             <video
               muted
               loop
@@ -935,65 +858,7 @@
               <source src="/images/case2.mp4" type="video/mp4" />
             </video>
 
-            <script>
-              // Select the video and icon elements
-              const video = document.querySelector(".hover-play-video");
-              const icon = document.querySelector(".hover-icon");
-              const text = document.querySelector("#hover-play-text");
 
-              // Play video and spin icon on hover
-              video.addEventListener("mouseenter", () => {
-                video.play();
-                icon.classList.add("spin-pulse");
-
-                // Width transition
-
-                // Smooth text transition
-                text.style.transition = "filter 0.3s ease, opacity 0.3s ease";
-                text.style.filter = "blur(3px)";
-                text.style.opacity = "0";
-
-                setTimeout(() => {
-                  text.textContent = "Playing";
-                  text.style.filter = "blur(3px)";
-                  text.style.opacity = "1";
-                  text.classList.remove("w-20");
-                  text.classList.add("w-12");
-                  setTimeout(() => {
-                    text.style.filter = "blur(0px)";
-                  }, 50);
-                }, 100);
-
-                text.classList.remove("default-text");
-                text.classList.add("playing-text");
-              });
-
-              // Pause video, stop spinning icon, and revert text on mouse leave
-              video.addEventListener("mouseleave", () => {
-                video.pause();
-                icon.classList.remove("spin-pulse");
-
-                // Smooth text transition
-                text.style.transition = "filter 0.3s ease, opacity 0.3s ease";
-                text.style.filter = "blur(5px)";
-                text.style.opacity = "0";
-
-                setTimeout(() => {
-                  text.textContent = "Hover to Play";
-                  text.style.filter = "blur(5px)";
-                  text.style.opacity = "1";
-                  setTimeout(() => {
-                    text.style.filter = "blur(0px)";
-                  }, 50);
-                  // Width transition back
-                  text.classList.remove("w-12");
-                  text.classList.add("w-20");
-                }, 100);
-
-                text.classList.remove("playing-text");
-                text.classList.add("default-text");
-              });
-            </script>
           </div>
 
           <div if="case5" class="gap-2 flex flex-col">
@@ -1062,7 +927,7 @@
         <div
           class="cases-column mt-0 lg:mt-4 w-full lg:w-1/2 flex flex-col gap-5"
         >
-          <div id="case1" class="gap-2 pb-6 flex flex-col">
+          <div id="case1" class="illustrations-card gap-2 pb-6 flex flex-col">
             <div
               class="case-header w-full p-4 flex justify-between items-center"
             >
@@ -1612,6 +1477,9 @@
           </div>
         </div>
       </div>
+      </div>
+    </section>
+    <!--PORTFOLIO_FOOTER-->
     </div>
 
       </div>

@@ -319,7 +319,7 @@ export default function BoltCard({
             width={width}
             height={CARD_HEIGHT}
             alt=""
-            className="block h-full w-full object-contain"
+            className="benefit-silhouette block h-full w-full object-contain"
             draggable={false}
             aria-hidden
           />

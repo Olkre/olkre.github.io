@@ -1,13 +1,16 @@
 ---
+import "../styles/home.css";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CopyEmail from "../components/CopyEmail";
 import GymAppLink from "../components/GymAppLink.astro";
 import WoodRoomLink from "../components/WoodRoomLink.astro";
+import PortfolioFooter from "../components/PortfolioFooter.astro";
 import headHtml from "../legacy/index.head.html?raw";
 import bodyHtml from "../legacy/index.body.html?raw";
 
 const [beforeEmail, afterEmail = ""] = bodyHtml.split("<!--COPY_EMAIL-->");
 const [bodyBeforeLink, bodyAfterLink = ""] = afterEmail.split("<!--GYM_APP_LINK-->");
+const [archiveBody, afterFooter = ""] = bodyAfterLink.split("<!--PORTFOLIO_FOOTER-->");
 ---
 
 <BaseLayout title="OlKre Portfolio" bodyClass="portfolio-body overflow-x-clip" headHtml={headHtml}>
@@ -16,5 +19,7 @@ const [bodyBeforeLink, bodyAfterLink = ""] = afterEmail.split("<!--GYM_APP_LINK-
   <Fragment set:html={bodyBeforeLink} />
   <GymAppLink />
   <WoodRoomLink />
-  <Fragment set:html={bodyAfterLink} />
+  <Fragment set:html={archiveBody} />
+  <PortfolioFooter />
+  <Fragment set:html={afterFooter} />
 </BaseLayout>
