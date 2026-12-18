@@ -1,4 +1,19 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Catalyst UX Case</title><link rel="icon" href="/images/favicon_olkre.webp" type="image/webp"><link rel="icon" href="/images/favicon_olkre.png" type="image/png"><script src="https://cdn.tailwindcss.com"></script>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script>
+      (function () {
+        var key = "olkre-theme";
+        var stored = "system";
+        try {
+          stored = localStorage.getItem(key) || "system";
+        } catch (e) {}
+        if (stored !== "light" && stored !== "dark" && stored !== "system") stored = "system";
+        var dark =
+          stored === "dark" ||
+          (stored === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themeChoice = stored;
+      })();
+    </script><title>Catalyst UX Case</title><link rel="stylesheet" href="/Styles/theme.css"><link rel="icon" href="/images/favicon_olkre.webp" type="image/webp"><link rel="icon" href="/images/favicon_olkre.png" type="image/png"><script src="https://cdn.tailwindcss.com"></script>
 
     <link
       rel="stylesheet"
