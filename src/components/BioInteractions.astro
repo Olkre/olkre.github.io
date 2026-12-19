@@ -1,0 +1,117 @@
+---
+---
+
+<script>
+  import { TextMorph, classic, type Segment, type TorphPlugin } from "torph";
+
+  const JWU_SHORT = "JWU";
+  const JWU_FULL = "Johnson\u2009&\u2009Wales";
+
+  // Give J and W stable segment IDs across the acronym and expanded name so
+  // they glide smoothly into their expanded positions.
+  const jwuAcronymPlugin: TorphPlugin = {
+    name: "jwu-acronym",
+    whole(value) {
+      if (value === JWU_SHORT) {
+        return [
+          { id: "jwu-J", string: "J" },
+          { id: "jwu-W", string: "W" },
+          { id: "jwu-U", string: "U" },
+        ];
+      }
+      if (value === JWU_FULL) {
+        const segs: Segment[] = [];
+        const parts: Array<[string, string]> = [
+          ["jwu-J", "J"],
+          ["jwu-ohnson", "ohnson"],
+          ["jwu-amp", "\u2009&\u2009"],
+          ["jwu-W", "W"],
+          ["jwu-ales", "ales"],
+        ];
+        for (const [id, str] of parts) {
+          segs.push({ id, string: str });
+        }
+        return segs;
+      }
+      return null;
+    },
+  };
+
+  function initBioInteractions() {
+    const win = window as Window & { __bioInteractionsCleanup?: () => void };
+    if (typeof win.__bioInteractionsCleanup === "function") {
+      win.__bioInteractionsCleanup();
+    }
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    const aboutEl = document.querySelector<HTMLElement>(".portfolio-about");
+    const jwuLink = document.querySelector<HTMLAnchorElement>(".bio-mark--jwu");
+    const jwuMorphEl = jwuLink?.querySelector<HTMLElement>("[data-jwu-morph]");
+
+    let morph: TextMorph | null = null;
+
+    if (jwuLink && jwuMorphEl) {
+      morph = new TextMorph({
+        element: jwuMorphEl,
+        duration: 460,
+        ease: "cubic-bezier(0.19, 1, 0.22, 1)",
+        respectReducedMotion: true,
+        plugins: [classic(), jwuAcronymPlugin],
+      });
+      morph.update(JWU_SHORT);
+
+      let active = false;
+      const setExpanded = (expanded: boolean) => {
+        if (active === expanded) return;
+        active = expanded;
+        aboutEl?.classList.toggle("is-jwu-hovered", expanded);
+        jwuLink.classList.toggle("is-expanded", expanded);
+        morph?.update(expanded ? JWU_FULL : JWU_SHORT);
+      };
+
+      jwuLink.addEventListener("pointerenter", () => setExpanded(true), { signal });
+      jwuLink.addEventListener("pointerleave", () => {
+        if (document.activeElement !== jwuLink) setExpanded(false);
+      }, { signal });
+      jwuLink.addEventListener("focus", () => setExpanded(true), { signal });
+      jwuLink.addEventListener("blur", () => setExpanded(false), { signal });
+    }
+
+    const longboardEl = document.querySelector<HTMLElement>(".bio-longboard");
+    let longboardTimer: number | null = null;
+    if (longboardEl) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const triggerLongboard = () => {
+        if (reducedMotion.matches) return;
+        if (longboardEl.classList.contains("is-playing")) return;
+        longboardEl.classList.add("is-playing");
+        if (longboardTimer !== null) window.clearTimeout(longboardTimer);
+        longboardTimer = window.setTimeout(() => {
+          longboardEl.classList.remove("is-playing");
+          longboardTimer = null;
+        }, 1600);
+      };
+
+      longboardEl.addEventListener("pointerenter", triggerLongboard, { signal });
+      longboardEl.addEventListener("focus", triggerLongboard, { signal });
+    }
+
+    win.__bioInteractionsCleanup = () => {
+      ac.abort();
+      if (longboardTimer !== null) {
+        window.clearTimeout(longboardTimer);
+        longboardTimer = null;
+      }
+      longboardEl?.classList.remove("is-playing");
+      aboutEl?.classList.remove("is-jwu-hovered");
+      jwuLink?.classList.remove("is-expanded");
+      morph?.destroy();
+      morph = null;
+    };
+  }
+
+  initBioInteractions();
+  document.addEventListener("astro:page-load", initBioInteractions);
+</script>

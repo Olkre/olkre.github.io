@@ -18,14 +18,12 @@ const HOME_CARD = {
   id: "home",
   src: screenHome,
   alt: "Wood&Room home section",
-  label: "Home section",
 } as const;
 
 const PRODUCT_CARD = {
   id: "product",
   src: screenProduct,
   alt: "Wood&Room product card",
-  label: "Product card",
 } as const;
 
 const LOWER_SCREEN_CARDS = [
@@ -33,21 +31,18 @@ const LOWER_SCREEN_CARDS = [
     id: "preview",
     src: screenPreview,
     alt: "Wood&Room preview image",
-    label: "Preview image",
     spanClass: "wr-span-7",
   },
   {
     id: "review",
     src: screenReview,
     alt: "Wood&Room review card",
-    label: "Review card",
     spanClass: "wr-span-5",
   },
   {
     id: "block",
     src: screenBlock,
     alt: "Wood&Room website block",
-    label: "Block",
     spanClass: "wr-span-5",
   },
 ] as const;
@@ -91,29 +86,23 @@ const LOWER_SCREEN_CARDS = [
     >
       {/* Keep the interactive benefit-card carousel ready for a later return. */}
       {SHOW_BENEFIT_CARDS && (
-        <div role="listitem" class="wr-grid-item wr-span-6 flex flex-col gap-1.5">
+        <div role="listitem" class="wr-grid-item wr-span-6">
           <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)]">
             <WrBenefitCards client:visible />
           </div>
-          <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-            3D Benefit cards
-          </span>
         </div>
       )}
 
       {/* Row 1: Logo scalability (5) + Home section (7) */}
-      <div role="listitem" class="wr-grid-item wr-scaling-item wr-span-5 flex flex-col gap-1.5">
+      <div role="listitem" class="wr-grid-item wr-scaling-item wr-span-5">
         <div
           class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform"
         >
           <WrScalingCard client:visible />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-          Logo scalability
-        </span>
       </div>
 
-      <div role="listitem" class="wr-grid-item wr-span-7 flex flex-col gap-1.5">
+      <div role="listitem" class="wr-grid-item wr-span-7">
         <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform">
           <img
             class="block size-full object-cover"
@@ -125,20 +114,16 @@ const LOWER_SCREEN_CARDS = [
             decoding="async"
           />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-          {HOME_CARD.label}
-        </span>
       </div>
 
       {/* Row 2: Pricing card (3) + Logo animation (5) + Product card (4) */}
-      <div role="listitem" class="wr-grid-item wr-span-3 flex flex-col gap-1.5">
+      <div role="listitem" class="wr-grid-item wr-span-3">
         <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white p-3 [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform">
           <img class="block size-full object-contain" src="/img/wrcards/pricingcard.png" width="299" height="461" alt="Wood&Room pricing card showing an assembled set total" loading="lazy" decoding="async" />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">Pricing card</span>
       </div>
 
-      <div role="listitem" class="wr-grid-item wr-logo-item wr-span-5 flex flex-col gap-1.5">
+      <div role="listitem" class="wr-grid-item wr-logo-item wr-span-5">
         <div
           class="wr-squircle wr-squircle--card wr-logo-card group relative flex h-[262px] flex-col overflow-hidden bg-white p-3 [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform"
         >
@@ -169,15 +154,12 @@ const LOWER_SCREEN_CARDS = [
             </video>
           </div>
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-          Logo
-        </span>
       </div>
 
-      <div role="listitem" class="wr-grid-item wr-span-4 flex flex-col gap-1.5">
-        <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform">
+      <div role="listitem" class="wr-grid-item wr-span-4">
+        <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white p-2.5 [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform">
           <img
-            class="block size-full object-cover"
+            class="block size-full object-contain"
             src={PRODUCT_CARD.src.src}
             width={PRODUCT_CARD.src.width}
             height={PRODUCT_CARD.src.height}
@@ -186,9 +168,6 @@ const LOWER_SCREEN_CARDS = [
             decoding="async"
           />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-          {PRODUCT_CARD.label}
-        </span>
       </div>
 
       {/* Row 3 & 4: Preview image (7) + Review card (5), Block (5) + Benefit cards (7) */}
@@ -196,16 +175,19 @@ const LOWER_SCREEN_CARDS = [
         LOWER_SCREEN_CARDS.map((card) => (
           <div
             role="listitem"
-            class:list={["wr-grid-item flex flex-col gap-1.5", card.spanClass]}
+            class:list={["wr-grid-item", card.spanClass]}
           >
             <div
               class:list={[
                 "wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform",
-                card.id === "block" && "p-2",
+                card.id !== "preview" && "p-2.5",
               ]}
             >
               <img
-                class="block size-full object-cover"
+                class:list={[
+                  "block size-full",
+                  card.id === "preview" ? "object-cover" : "object-contain",
+                ]}
                 src={card.src.src}
                 width={card.src.width}
                 height={card.src.height}
@@ -214,17 +196,14 @@ const LOWER_SCREEN_CARDS = [
                 decoding="async"
               />
             </div>
-            <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-              {card.label}
-            </span>
           </div>
         ))
       }
 
-      <div role="listitem" class="wr-grid-item wr-span-7 flex flex-col gap-1.5">
-        <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform">
+      <div role="listitem" class="wr-grid-item wr-span-7">
+        <div class="wr-squircle wr-squircle--card relative h-[262px] overflow-hidden bg-white p-2.5 [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform">
           <img
-            class="block size-full object-cover object-top"
+            class="block size-full object-contain object-center"
             src={benefitsPng.src}
             width={benefitsPng.width}
             height={benefitsPng.height}
@@ -233,9 +212,6 @@ const LOWER_SCREEN_CARDS = [
             decoding="async"
           />
         </div>
-        <span class="px-0.5 text-[11px] font-medium leading-none tracking-tight text-black/45 dark:text-white/65">
-          Benefit cards
-        </span>
       </div>
     </div>
   </div>
@@ -326,8 +302,7 @@ const LOWER_SCREEN_CARDS = [
   .wr-wrcards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.75rem;
-    column-gap: 0.5rem;
+    gap: 0.5rem;
     width: 100%;
   }
 
@@ -340,8 +315,7 @@ const LOWER_SCREEN_CARDS = [
   @media (min-width: 640px) {
     .wr-wrcards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: 0.75rem;
-      column-gap: 0.5rem;
+      gap: 0.5rem;
     }
 
     .wr-span-7 {
@@ -352,8 +326,7 @@ const LOWER_SCREEN_CARDS = [
   @media (min-width: 768px) {
     .wr-wrcards {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      row-gap: 0.75rem;
-      column-gap: 0.5rem;
+      gap: 0.5rem;
     }
 
     .wr-span-7 {

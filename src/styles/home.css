@@ -121,9 +121,15 @@
         .resume-link {
           width: auto;
           height: auto;
-          font-size: 0.9375rem;
-          line-height: 1.5rem;
-          font-weight: 500;
+          font-size: 15px;
+          font-weight: 400;
+          line-height: 1.35;
+          letter-spacing: -0.015em;
+          color: rgba(17, 17, 17, 0.72);
+        }
+
+        html[data-theme="dark"] .resume-link {
+          color: rgba(255, 255, 255, 0.78);
         }
 
         .resume-icon {
@@ -145,7 +151,12 @@
 
         @media (hover: hover) and (pointer: fine) {
           .resume-link:hover {
+            color: #111;
             transform: none;
+          }
+
+          html[data-theme="dark"] .resume-link:hover {
+            color: #fff;
           }
         }
       }
@@ -276,53 +287,73 @@
         letter-spacing: -0.01em;
       }
 
+      .portfolio-about .bio-dimmable {
+        transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .portfolio-about.is-jwu-hovered .bio-dimmable,
+      .portfolio-about:has(.bio-mark--jwu:is(:hover, :focus-visible)) .bio-dimmable {
+        opacity: 0.22;
+      }
+
       .portfolio-about .bio-mark {
         margin-inline: 0.125rem;
       }
 
-      .portfolio-about .bio-mark[data-tooltip] {
+      .portfolio-about .bio-mark--jwu {
         position: relative;
+        z-index: 2;
+        text-decoration: none;
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        transform-origin: left center;
+        will-change: transform;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        transition: transform 420ms cubic-bezier(0.19, 1, 0.22, 1);
       }
 
-      .portfolio-about .bio-mark[data-tooltip]::after {
-        content: attr(data-tooltip);
+      .portfolio-about .bio-mark--jwu .bio-mark-media,
+      .portfolio-about .bio-mark--jwu .bio-mark-logo {
+        transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+
+      .portfolio-about .bio-mark--jwu:is(:hover, :focus-visible, .is-expanded) {
+        transform: translate3d(-38px, 0, 0) rotate(-2.5deg);
+      }
+
+      .portfolio-about .bio-mark--jwu:is(:hover, :focus-visible, .is-expanded)::before {
+        content: "";
         position: absolute;
-        left: 50%;
-        bottom: calc(100% + 8px);
-        z-index: 40;
-        padding: 0.375rem 0.7rem;
-        border-radius: 9999px;
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        background: #fff;
-        color: #171717;
-        font-size: 12px;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-        line-height: 1.2;
-        white-space: nowrap;
+        inset: -4px -44px -4px -4px;
+      }
+
+      .portfolio-about .bio-mark--jwu:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+
+      .portfolio-about .bio-mark-label-wrap {
+        position: relative;
+        display: inline-block;
+        vertical-align: baseline;
+      }
+
+      .portfolio-about .bio-mark-label-spacer {
+        display: inline-block;
+        visibility: hidden;
         pointer-events: none;
-        opacity: 0;
-        transform: translateX(-50%) translateY(4px) scale(0.96);
-        box-shadow:
-          0 6px 20px rgba(0, 0, 0, 0.1),
-          0 1px 3px rgba(0, 0, 0, 0.06);
-        transition:
-          opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        user-select: none;
       }
 
-      @media (hover: hover) and (pointer: fine) {
-        .portfolio-about .bio-mark[data-tooltip]:hover::after,
-        .portfolio-about .bio-mark[data-tooltip]:focus-visible::after {
-          opacity: 1;
-          transform: translateX(-50%) translateY(0) scale(1);
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .portfolio-about .bio-mark[data-tooltip]::after {
-          transition: none;
-        }
+      .portfolio-about .bio-mark-label--torph {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 40;
+        white-space: nowrap;
       }
 
       .portfolio-about .bio-mark-label {
@@ -336,6 +367,722 @@
 
       html[data-theme="dark"] .portfolio-about .bio-mark-label {
         color: #fff;
+      }
+
+      /* Longboarding hover boardslide animation */
+      .portfolio-about .bio-longboard {
+        position: relative;
+        display: inline-block;
+        cursor: default;
+        border-radius: 3px;
+      }
+
+      .portfolio-about .bio-longboard-word {
+        position: relative;
+        z-index: 1;
+        text-decoration: underline dotted rgba(17, 17, 17, 0.26);
+        text-underline-offset: 3px;
+        transition:
+          color 180ms ease,
+          text-decoration-color 180ms ease;
+      }
+
+      .portfolio-about .bio-longboard:is(:hover, :focus-visible) .bio-longboard-word {
+        color: #111;
+        text-decoration-color: rgba(17, 17, 17, 0.55);
+      }
+
+      .portfolio-about .bio-longboard:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      html[data-theme="dark"] .portfolio-about .bio-longboard-word {
+        text-decoration-color: rgba(255, 255, 255, 0.28);
+      }
+
+      html[data-theme="dark"] .portfolio-about .bio-longboard:is(:hover, :focus-visible) .bio-longboard-word {
+        color: #fff;
+        text-decoration-color: rgba(255, 255, 255, 0.62);
+      }
+
+      .bio-longboard-stage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(100% - 12px);
+        z-index: 2;
+        height: 22px;
+        pointer-events: none;
+        overflow: visible;
+        opacity: 0;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-stage {
+        opacity: 1;
+      }
+
+      .bio-longboard-mover {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        transform: translate3d(-18%, 2px, 0);
+        will-change: transform;
+      }
+
+      .bio-longboard-deck {
+        position: absolute;
+        left: -19px;
+        bottom: 0;
+        width: 38px;
+        height: 14px;
+        overflow: visible;
+        opacity: 0;
+        transform-origin: center 62%;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        will-change: transform, opacity;
+      }
+
+      .bio-longboard-deck-under {
+        color: #8f5d28;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      .bio-longboard-wood {
+        color: #c98d4b;
+      }
+
+      .bio-longboard-grip {
+        color: #1f1f1f;
+      }
+
+      .bio-longboard-truck {
+        color: #7a7f87;
+      }
+
+      .bio-longboard-wheel {
+        fill: #f97316;
+      }
+
+      .bio-longboard-wheel--back {
+        fill: #c2410c;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      html[data-theme="dark"] .bio-longboard-deck-under {
+        color: #b4783a;
+      }
+
+      html[data-theme="dark"] .bio-longboard-wood {
+        color: #e2a866;
+      }
+
+      html[data-theme="dark"] .bio-longboard-grip {
+        color: #f3f3f3;
+      }
+
+      html[data-theme="dark"] .bio-longboard-truck {
+        color: #cbd5e1;
+      }
+
+      html[data-theme="dark"] .bio-longboard-wheel {
+        fill: #fb923c;
+      }
+
+      html[data-theme="dark"] .bio-longboard-wheel--back {
+        fill: #c2410c;
+      }
+
+      .bio-longboard-sparks {
+        position: absolute;
+        left: 0;
+        bottom: 5px;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+      }
+
+      .bio-longboard-spark {
+        position: absolute;
+        width: 6.5px;
+        height: 1.8px;
+        border-radius: 999px;
+        background: #fff;
+        opacity: 0;
+        transform-origin: right center;
+        will-change: transform, opacity;
+      }
+
+      .bio-longboard-spark--2,
+      .bio-longboard-spark--5 {
+        width: 5px;
+        height: 1.8px;
+      }
+
+      .bio-longboard-spark--3,
+      .bio-longboard-spark--6 {
+        width: 2.5px;
+        height: 2.5px;
+      }
+
+      .bio-longboard-spark--7 {
+        width: 7.5px;
+        height: 1.6px;
+      }
+
+      .bio-longboard-afterglow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .bio-longboard-ember {
+        position: absolute;
+        bottom: 5px;
+        width: 2.5px;
+        height: 2.5px;
+        border-radius: 999px;
+        background: #fff;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      .bio-longboard-ember--2,
+      .bio-longboard-ember--4 {
+        width: 2px;
+        height: 2px;
+      }
+
+      .bio-longboard-ember--1 { left: 28%; }
+      .bio-longboard-ember--2 { left: 46%; }
+      .bio-longboard-ember--3 { left: 62%; }
+      .bio-longboard-ember--4 { left: 76%; }
+      .bio-longboard-ember--5 { left: 88%; }
+
+      .bio-longboard.is-playing .bio-longboard-mover {
+        animation: bio-longboard-travel 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-deck {
+        animation: bio-longboard-trick 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-wheel--back {
+        animation: bio-longboard-depth-wheels 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-deck-under {
+        animation: bio-longboard-depth-under 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--1 {
+        animation: bio-longboard-spark-1 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--2 {
+        animation: bio-longboard-spark-2 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--3 {
+        animation: bio-longboard-spark-3 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--4 {
+        animation: bio-longboard-spark-4 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--5 {
+        animation: bio-longboard-spark-5 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--6 {
+        animation: bio-longboard-spark-6 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-spark--7 {
+        animation: bio-longboard-spark-7 1.15s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-ember--1 {
+        animation: bio-longboard-ember-1 1.55s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-ember--2 {
+        animation: bio-longboard-ember-2 1.55s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-ember--3 {
+        animation: bio-longboard-ember-3 1.55s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-ember--4 {
+        animation: bio-longboard-ember-4 1.55s linear 1 forwards;
+      }
+
+      .bio-longboard.is-playing .bio-longboard-ember--5 {
+        animation: bio-longboard-ember-5 1.55s linear 1 forwards;
+      }
+
+      @keyframes bio-longboard-travel {
+        0% {
+          transform: translate3d(-14%, -22px, 0);
+          animation-timing-function: cubic-bezier(0.45, 0, 0.85, 0.45);
+        }
+        18% {
+          transform: translate3d(16%, 0px, 0);
+          animation-timing-function: linear;
+        }
+        62% {
+          transform: translate3d(89%, 0px, 0);
+          animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1);
+        }
+        71% {
+          transform: translate3d(105%, -9px, 0);
+          animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.55);
+        }
+        81% {
+          transform: translate3d(123%, 7px, 0);
+          animation-timing-function: cubic-bezier(0.15, 0.65, 0.35, 1);
+        }
+        100% {
+          transform: translate3d(156%, 7px, 0);
+        }
+      }
+
+      @keyframes bio-longboard-trick {
+        0% {
+          opacity: 0;
+          transform: perspective(110px) rotateY(0deg) rotateX(0deg) rotateZ(-10deg) scale(0.92);
+        }
+        7% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-14deg) rotateX(8deg) rotateZ(6deg) scale(1);
+        }
+        18% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-48deg) rotateX(26deg) rotateZ(23deg) scale(1.04, 0.93);
+        }
+        22% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-46deg) rotateX(24deg) rotateZ(22deg) scale(1);
+        }
+        36% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-38deg) rotateX(20deg) rotateZ(18deg) scale(1.02);
+        }
+        50% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-52deg) rotateX(28deg) rotateZ(24deg) scale(1.01);
+        }
+        62% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-42deg) rotateX(22deg) rotateZ(20deg) scale(1);
+        }
+        71% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(-12deg) rotateX(6deg) rotateZ(-12deg) scale(1);
+        }
+        80% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(0deg) rotateX(0deg) rotateZ(4deg) scale(1);
+        }
+        82% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.05, 0.9);
+        }
+        87% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1);
+        }
+        92% {
+          opacity: 1;
+          transform: perspective(110px) rotateY(0deg) rotateX(0deg) rotateZ(0deg);
+        }
+        100% {
+          opacity: 0;
+          transform: perspective(110px) rotateY(0deg) rotateX(0deg) rotateZ(0deg);
+        }
+      }
+
+      @keyframes bio-longboard-depth-wheels {
+        0%,
+        8%,
+        76%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0);
+        }
+        18% {
+          opacity: 0.72;
+          transform: translate3d(2.8px, -1.8px, 0);
+        }
+        36% {
+          opacity: 0.64;
+          transform: translate3d(2.2px, -1.4px, 0);
+        }
+        50% {
+          opacity: 0.76;
+          transform: translate3d(3.1px, -2px, 0);
+        }
+        62% {
+          opacity: 0.66;
+          transform: translate3d(2.4px, -1.5px, 0);
+        }
+        71% {
+          opacity: 0.22;
+          transform: translate3d(0.7px, -0.4px, 0);
+        }
+      }
+
+      @keyframes bio-longboard-depth-under {
+        0%,
+        8%,
+        76%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0);
+        }
+        18%,
+        62% {
+          opacity: 0.9;
+          transform: translate3d(0.8px, 0.7px, 0);
+        }
+        71% {
+          opacity: 0.25;
+          transform: translate3d(0.2px, 0.2px, 0);
+        }
+      }
+
+      @keyframes bio-longboard-spark-1 {
+        0%,
+        17%,
+        36%,
+        42%,
+        66%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) rotate(22deg) scaleX(0.45);
+        }
+        19% {
+          opacity: 1;
+          transform: translate3d(-4px, -3px, 0) rotate(22deg) scaleX(1.15);
+        }
+        35% {
+          opacity: 0;
+          transform: translate3d(-24px, -12px, 0) rotate(10deg) scaleX(0.35);
+        }
+        44% {
+          opacity: 1;
+          transform: translate3d(-5px, -3px, 0) rotate(26deg) scaleX(1.2);
+        }
+        65% {
+          opacity: 0;
+          transform: translate3d(-28px, -14px, 0) rotate(8deg) scaleX(0.3);
+        }
+      }
+
+      @keyframes bio-longboard-spark-2 {
+        0%,
+        19%,
+        39%,
+        46%,
+        70%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) rotate(42deg) scaleX(0.45);
+        }
+        22% {
+          opacity: 1;
+          transform: translate3d(-4px, -5px, 0) rotate(40deg) scaleX(1.1);
+        }
+        38% {
+          opacity: 0;
+          transform: translate3d(-19px, -16px, 0) rotate(24deg) scaleX(0.3);
+        }
+        49% {
+          opacity: 1;
+          transform: translate3d(-5px, -5px, 0) rotate(36deg) scaleX(1.15);
+        }
+        69% {
+          opacity: 0;
+          transform: translate3d(-24px, -15px, 0) rotate(18deg) scaleX(0.25);
+        }
+      }
+
+      @keyframes bio-longboard-spark-3 {
+        0%,
+        21%,
+        42%,
+        50%,
+        74%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        24% {
+          opacity: 1;
+          transform: translate3d(-6px, -8px, 0) scale(1.05);
+        }
+        41% {
+          opacity: 0;
+          transform: translate3d(-18px, -1px, 0) scale(0.3);
+        }
+        53% {
+          opacity: 1;
+          transform: translate3d(-5px, -9px, 0) scale(1);
+        }
+        73% {
+          opacity: 0;
+          transform: translate3d(-22px, 2px, 0) scale(0.25);
+        }
+      }
+
+      @keyframes bio-longboard-spark-4 {
+        0%,
+        25%,
+        45%,
+        53%,
+        72%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) rotate(8deg) scaleX(0.45);
+        }
+        28% {
+          opacity: 1;
+          transform: translate3d(-7px, -2px, 0) rotate(8deg) scaleX(1.25);
+        }
+        44% {
+          opacity: 0;
+          transform: translate3d(-30px, -4px, 0) rotate(-4deg) scaleX(0.3);
+        }
+        55% {
+          opacity: 1;
+          transform: translate3d(-6px, -2px, 0) rotate(12deg) scaleX(1.15);
+        }
+        71% {
+          opacity: 0;
+          transform: translate3d(-27px, -5px, 0) rotate(-2deg) scaleX(0.25);
+        }
+      }
+
+      @keyframes bio-longboard-spark-5 {
+        0%,
+        29%,
+        51%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) rotate(56deg) scaleX(0.45);
+        }
+        32% {
+          opacity: 1;
+          transform: translate3d(-4px, -6px, 0) rotate(52deg) scaleX(1.05);
+        }
+        50% {
+          opacity: 0;
+          transform: translate3d(-14px, -19px, 0) rotate(34deg) scaleX(0.25);
+        }
+      }
+
+      @keyframes bio-longboard-spark-6 {
+        0%,
+        33%,
+        56%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.45);
+        }
+        36% {
+          opacity: 1;
+          transform: translate3d(-7px, -3px, 0) scale(1.05);
+        }
+        55% {
+          opacity: 0;
+          transform: translate3d(-24px, 4px, 0) scale(0.25);
+        }
+      }
+
+      @keyframes bio-longboard-spark-7 {
+        0%,
+        18%,
+        34%,
+        39%,
+        63%,
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) rotate(16deg) scaleX(0.45);
+        }
+        20% {
+          opacity: 1;
+          transform: translate3d(-8px, -3px, 0) rotate(16deg) scaleX(1.3);
+        }
+        33% {
+          opacity: 0;
+          transform: translate3d(-28px, -9px, 0) rotate(6deg) scaleX(0.3);
+        }
+        42% {
+          opacity: 1;
+          transform: translate3d(-7px, -4px, 0) rotate(20deg) scaleX(1.25);
+        }
+        62% {
+          opacity: 0;
+          transform: translate3d(-28px, -10px, 0) rotate(6deg) scaleX(0.25);
+        }
+      }
+
+      @keyframes bio-longboard-ember-1 {
+        0%,
+        17% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        21% {
+          opacity: 1;
+          transform: translate3d(-6px, -8px, 0) scale(1);
+        }
+        46% {
+          opacity: 0.78;
+          transform: translate3d(-14px, -4px, 0) scale(0.8);
+        }
+        74%,
+        100% {
+          opacity: 0;
+          transform: translate3d(-18px, 6px, 0) scale(0.2);
+        }
+      }
+
+      @keyframes bio-longboard-ember-2 {
+        0%,
+        24% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        28% {
+          opacity: 1;
+          transform: translate3d(-5px, -11px, 0) scale(1.05);
+        }
+        56% {
+          opacity: 0.72;
+          transform: translate3d(-13px, -5px, 0) scale(0.75);
+        }
+        84%,
+        100% {
+          opacity: 0;
+          transform: translate3d(-17px, 7px, 0) scale(0.2);
+        }
+      }
+
+      @keyframes bio-longboard-ember-3 {
+        0%,
+        31% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        35% {
+          opacity: 1;
+          transform: translate3d(-7px, -9px, 0) scale(1);
+        }
+        64% {
+          opacity: 0.72;
+          transform: translate3d(-16px, -2px, 0) scale(0.78);
+        }
+        90%,
+        100% {
+          opacity: 0;
+          transform: translate3d(-20px, 8px, 0) scale(0.2);
+        }
+      }
+
+      @keyframes bio-longboard-ember-4 {
+        0%,
+        38% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        42% {
+          opacity: 1;
+          transform: translate3d(-4px, -12px, 0) scale(1.05);
+        }
+        70% {
+          opacity: 0.7;
+          transform: translate3d(-12px, -4px, 0) scale(0.75);
+        }
+        95%,
+        100% {
+          opacity: 0;
+          transform: translate3d(-16px, 7px, 0) scale(0.2);
+        }
+      }
+
+      @keyframes bio-longboard-ember-5 {
+        0%,
+        44% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        48% {
+          opacity: 1;
+          transform: translate3d(-6px, -10px, 0) scale(1.1);
+        }
+        76% {
+          opacity: 0.74;
+          transform: translate3d(-15px, -3px, 0) scale(0.8);
+        }
+        99%,
+        100% {
+          opacity: 0;
+          transform: translate3d(-19px, 8px, 0) scale(0.2);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .portfolio-about .bio-dimmable,
+        .portfolio-about .bio-mark--jwu,
+        .portfolio-about .bio-longboard-word,
+        .bio-longboard-stage {
+          transition: none;
+        }
+
+        .portfolio-about .bio-mark--jwu:is(:hover, :focus-visible, .is-expanded) {
+          transform: none;
+        }
+
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-stage {
+          opacity: 1;
+        }
+
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-mover {
+          animation: none;
+          transform: translate3d(50%, 0px, 0);
+        }
+
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-deck {
+          animation: none;
+          opacity: 1;
+          transform: perspective(110px) rotateY(-44deg) rotateX(22deg) rotateZ(22deg);
+        }
+
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-wheel--back {
+          animation: none;
+          opacity: 0.68;
+          transform: translate3d(2.4px, -1.5px, 0);
+        }
+
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-deck-under {
+          animation: none;
+          opacity: 0.9;
+          transform: translate3d(0.7px, 0.6px, 0);
+        }
+
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-spark,
+        .bio-longboard:is(:hover, :focus-visible) .bio-longboard-ember {
+          animation: none;
+          opacity: 0;
+        }
       }
 
       @media (min-width: 640px) {
@@ -583,6 +1330,9 @@ html[data-theme="dark"] .cases-column > #case5,
 html[data-theme="dark"] .cases-column > .illustrations-card {
   background-color: #fff;
   color: #101010;
+}
+html[data-theme="dark"] .illustrations-card .archive-preview {
+  background-color: #fff;
 }
 html[data-theme="dark"] .designathon-card .archive-preview {
   background-color: #1c1c1c;
@@ -873,10 +1623,10 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
 }
 
 .archive-preview .playbis-phone {
-  align-self: flex-start;
-  margin-top: 12px;
-  transform: scale(1.33);
-  transform-origin: top center;
+  align-self: center;
+  height: 92%;
+  margin-top: 0;
+  transform: none;
 }
 
 .archive-benefit-slides { position: relative; width: 100%; height: 100%; overflow: hidden; }
@@ -921,11 +1671,11 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
 .archive-benefit-slides:active { cursor: grabbing; }
 .archive-benefit-slides video { pointer-events: none; }
 .archive-preview .archive-benefit-slide {
-  top: 16%;
+  top: 20%;
   bottom: auto;
   left: calc(50% + var(--archive-drag-x, 0px));
   width: 60%;
-  height: 72%;
+  height: 68%;
   overflow: visible;
   opacity: 1;
   z-index: 1;
@@ -946,9 +1696,9 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
 .archive-preview .archive-benefit-slide[data-position="next"]:hover { transform: translateX(-50%) rotateY(-22deg) scale(.94) translateZ(-24px); }
 .archive-preview .archive-benefit-slide .topIcon,
 .archive-preview .archive-benefit-slide:hover .topIcon {
-  top: -27px;
+  top: -22px;
   z-index: 3;
-  width: 92px;
+  width: 84px;
   height: auto;
   overflow: visible;
   transform: translateX(-50%);
@@ -961,7 +1711,7 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
   transform-origin: center;
   transition: transform 500ms cubic-bezier(.22, .75, .25, 1);
 }
-.archive-preview .archive-benefit-slide.is-active .topIcon > path:not(:first-child) { transform: translateY(-10px); }
+.archive-preview .archive-benefit-slide.is-active .topIcon > path:not(:first-child) { transform: translateY(-6px); }
 .archive-preview .archive-benefit-slide h2 { margin-top: 28px; font-size: 16px; }
 .archive-preview .archive-benefit-slide video {
   z-index: 2;

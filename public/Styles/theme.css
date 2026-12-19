@@ -189,7 +189,7 @@ html[data-theme="dark"] .gym-demo-video-pr {
 }
 
 html[data-theme="dark"] .gym-demo-video-muscle {
-  filter: invert(0.835) hue-rotate(180deg) contrast(1.06);
+  filter: invert(0.816) hue-rotate(180deg) contrast(1.06);
 }
 
 html[data-theme="dark"] #case1 .archive-preview {

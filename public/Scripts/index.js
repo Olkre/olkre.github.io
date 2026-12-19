@@ -527,6 +527,18 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       crop.className = "designathon-crop";
       designathonVideo.replaceWith(crop);
       crop.append(designathonVideo);
+
+      const seekToMidpoint = () => {
+        if (designathonVideo.dataset.initialSeekDone === "1") return;
+        const duration = designathonVideo.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        designathonVideo.dataset.initialSeekDone = "1";
+        try {
+          designathonVideo.currentTime = Math.min(duration * 0.55, Math.max(0, duration - 1));
+        } catch {}
+      };
+      if (designathonVideo.readyState >= 1) seekToMidpoint();
+      else designathonVideo.addEventListener("loadedmetadata", seekToMidpoint, { once: true });
     }
     const videoToggle = header.querySelector(".archive-video-toggle");
     if (videoToggle) preview.append(videoToggle);

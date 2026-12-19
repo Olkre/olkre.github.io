@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const EMAIL = "oleksandr.kre@gmail.com";
-const TEXT_SWAP_MS = 150;
+const TEXT_SWAP_MS = 45;
 
 const PRESS_SCALE = 0.99;
 const SPRING = { stiffness: 720, damping: 28, mass: 0.55 };

@@ -461,7 +461,7 @@ html[data-theme="dark"] .contact-icon .t-icon[data-icon="a"] svg path {
 
 /* Transitions.dev — Text states swap */
 :root {
-  --text-swap-dur: 130ms;
+  --text-swap-dur: 85ms;
   --text-swap-translate-y: 2px;
   --text-swap-blur: 1px;
   --text-swap-ease: ease-in-out;

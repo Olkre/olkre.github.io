@@ -6,6 +6,7 @@ import GymAppLink from "../components/GymAppLink.astro";
 import WoodRoomLink from "../components/WoodRoomLink.astro";
 import PortfolioFooter from "../components/PortfolioFooter.astro";
 import ProjectNavigation from "../components/ProjectNavigation.astro";
+import BioInteractions from "../components/BioInteractions.astro";
 import headHtml from "../legacy/index.head.html?raw";
 import bodyHtml from "../legacy/index.body.html?raw";
 
@@ -24,4 +25,5 @@ const [archiveBody, afterFooter = ""] = bodyAfterLink.split("<!--PORTFOLIO_FOOTE
   <PortfolioFooter />
   <Fragment set:html={afterFooter} />
   <ProjectNavigation />
+  <BioInteractions />
 </BaseLayout>
