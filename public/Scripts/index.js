@@ -216,10 +216,12 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
 
   function playShimmer(mark) {
     if (!mark || mark.dataset.shimmerRunning === "1") return;
+    const targets = mark.querySelectorAll(
+      ".bio-mark-media, .bio-mark-label:not(.bio-mark-label-spacer)"
+    );
+    let pending = targets.length;
+    if (pending === 0) return;
     mark.dataset.shimmerRunning = "1";
-    let pending = mark.querySelectorAll(
-      ".bio-mark-media, .bio-mark-label"
-    ).length;
 
     const onEnd = (event) => {
       const name = event.animationName || "";
@@ -305,6 +307,10 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
     if (header && benefits.length) {
       const slides = document.createElement('div');
       slides.className = 'archive-benefit-slides';
+      slides.tabIndex = 0;
+      slides.setAttribute('role', 'region');
+      slides.setAttribute('aria-roledescription', 'carousel');
+      slides.setAttribute('aria-label', '3D Benefit cards');
       const controls = document.createElement('div');
       controls.className = 'archive-benefit-controls';
       controls.setAttribute('role', 'group');
@@ -314,6 +320,9 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       let current = 0;
       let timer;
       let visible = false;
+      let mouseHovered = false;
+      let touching = false;
+      let keyboardFocused = false;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       benefits.forEach((benefit) => {
         benefit.classList.add('archive-benefit-slide');
@@ -325,9 +334,31 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       controls.addEventListener('pointerdown', stopControlEvent);
       controls.addEventListener('pointerup', stopControlEvent);
       controls.addEventListener('click', stopControlEvent);
+
+      const makeArrow = (direction, label, path) => {
+        const arrow = document.createElement('button');
+        arrow.type = 'button';
+        arrow.className = 'archive-benefit-arrow';
+        arrow.setAttribute('aria-label', label);
+        arrow.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="${path}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        arrow.addEventListener('pointerdown', stopControlEvent);
+        arrow.addEventListener('click', (event) => {
+          event.stopPropagation();
+          suppressClick = false;
+          show((current + direction + benefits.length) % benefits.length, direction);
+          schedule();
+        });
+        return arrow;
+      };
+
+      const prevArrow = makeArrow(-1, 'Previous benefit card', 'M10 3.5 5.5 8 10 12.5');
+      const nextArrow = makeArrow(1, 'Next benefit card', 'M6 3.5 10.5 8 6 12.5');
+      controls.append(prevArrow);
+
       const buttons = benefitSources.map((benefit, index) => {
         const button = document.createElement('button');
         button.type = 'button';
+        button.className = 'archive-benefit-pill';
         button.setAttribute('aria-label', `Show ${benefit.querySelector('h2')?.textContent.trim() || 'benefit design'}`);
         const progress = document.createElement('span');
         progress.setAttribute('aria-hidden', 'true');
@@ -342,6 +373,8 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
         controls.append(button);
         return button;
       });
+      controls.append(nextArrow);
+
       function show(index, direction = 0, releaseDrag = false) {
         const loopLength = benefits.length;
         index = (index + loopLength) % loopLength;
@@ -353,7 +386,10 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
           void reposition.offsetWidth;
           reposition.style.transition = '';
         }
-        if (releaseDrag) slides.classList.remove('is-dragging');
+        if (releaseDrag) {
+          slides.classList.remove('is-dragging');
+          void slides.offsetWidth;
+        }
         current = index;
         benefits.forEach((benefit, i) => {
           const active = i === index;
@@ -385,7 +421,7 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       }
       function schedule() {
         clearTimeout(timer);
-        const canAdvance = visible && !reducedMotion.matches && !document.hidden && !benefitCarousel.matches(':hover, :focus-within');
+        const canAdvance = visible && !reducedMotion.matches && !document.hidden && !mouseHovered && !touching && !keyboardFocused;
         controls.classList.toggle('is-paused', !canAdvance);
         if (canAdvance) {
           timer = setTimeout(() => { show((current + 1) % benefits.length, 1); schedule(); }, rotationDuration);
@@ -397,17 +433,16 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       }
       let pointerStart = null;
       let suppressClick = false;
-      const releasePointer = (pointerId) => {
-        if (slides.hasPointerCapture?.(pointerId)) {
-          try { slides.releasePointerCapture(pointerId); } catch {}
-        }
+      const syncHover = (pointerType) => {
+        mouseHovered = pointerType === 'mouse' ? benefitCarousel.matches(':hover') : false;
       };
       slides.addEventListener('pointerdown', (event) => {
-        if (!event.isPrimary || event.button !== 0 || event.target.closest('.archive-benefit-controls')) return;
+        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('.archive-benefit-controls')) return;
         const card = event.target.closest('.archive-benefit-slide');
         const now = performance.now();
         pointerStart = {
           id: event.pointerId,
+          pointerType: event.pointerType,
           x: event.clientX,
           y: event.clientY,
           lastX: event.clientX,
@@ -415,20 +450,22 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
           vx: 0,
           axis: null,
           dragging: false,
+          released: false,
           card,
         };
+        touching = true;
         pause();
-        slides.setPointerCapture(event.pointerId);
       });
-      slides.addEventListener('pointermove', (event) => {
-        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+      window.addEventListener('pointermove', (event) => {
+        if (!pointerStart || pointerStart.id !== event.pointerId || pointerStart.released) return;
         const dx = event.clientX - pointerStart.x;
         const dy = event.clientY - pointerStart.y;
         if (!pointerStart.axis) {
-          if (Math.hypot(dx, dy) < 6) return;
-          if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+          if (Math.hypot(dx, dy) < 8) return;
+          if (Math.abs(dy) >= Math.abs(dx) * 0.85) {
             pointerStart.axis = 'y';
-            releasePointer(event.pointerId);
+            touching = false;
+            schedule();
             return;
           }
           pointerStart.axis = 'x';
@@ -441,42 +478,65 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
         if (dt > 0) pointerStart.vx = (event.clientX - pointerStart.lastX) / dt;
         pointerStart.lastX = event.clientX;
         pointerStart.lastTime = now;
-        const maxDrag = Math.max(120, slides.clientWidth * 0.68);
-        const clampedDx = Math.max(-maxDrag, Math.min(maxDrag, dx));
-        slides.style.setProperty('--archive-drag-x', `${clampedDx}px`);
-        event.preventDefault();
-      });
-      slides.addEventListener('pointerup', (event) => {
-        if (!pointerStart || pointerStart.id !== event.pointerId) return;
-        const { x, y, vx, card, dragging } = pointerStart;
-        pointerStart = null;
-        releasePointer(event.pointerId);
-        const dx = event.clientX - x;
-        const dy = event.clientY - y;
-        const distanceThreshold = Math.max(36, slides.clientWidth * 0.14);
-        const flicked = Math.abs(vx) > 0.35 && Math.abs(dx) > 14 && Math.sign(vx) === Math.sign(dx);
-        if (dragging && (Math.abs(dx) >= distanceThreshold || flicked)) {
+        const triggerDistance = Math.max(28, Math.min(48, slides.clientWidth * 0.1));
+        const flicked = Math.abs(pointerStart.vx) > 0.35 && Math.abs(dx) > 14 && Math.sign(pointerStart.vx) === Math.sign(dx);
+        if (Math.abs(dx) >= triggerDistance || flicked) {
+          pointerStart.released = true;
+          touching = false;
           suppressClick = true;
-          setTimeout(() => { suppressClick = false; }, 0);
+          syncHover(pointerStart.pointerType);
           const direction = dx < 0 ? 1 : -1;
           show((current + direction + benefits.length) % benefits.length, direction, true);
+          schedule();
+          event.preventDefault();
+          return;
+        }
+        const pushDx = dx * 0.45;
+        slides.style.setProperty('--archive-drag-x', `${pushDx}px`);
+        event.preventDefault();
+      }, { passive: false });
+      const finishPointer = (event, cancelled = false) => {
+        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+        const { x, y, card, dragging, released, pointerType } = pointerStart;
+        pointerStart = null;
+        syncHover(pointerType);
+        if (released) {
+          setTimeout(() => { suppressClick = false; }, 0);
+          schedule();
+          return;
+        }
+        touching = false;
+        if (cancelled) {
+          slides.classList.remove('is-dragging');
+          slides.style.removeProperty('--archive-drag-x');
+          schedule();
+          return;
+        }
+        const dx = event.clientX - x;
+        const dy = event.clientY - y;
+        if (card && slides.contains(event.target) && Math.hypot(dx, dy) < 14 && card.dataset.position !== 'center') {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+          slides.classList.remove('is-dragging');
+          slides.style.removeProperty('--archive-drag-x');
+          const direction = card.dataset.position === 'next' ? 1 : -1;
+          show((current + direction + benefits.length) % benefits.length, direction);
         } else if (dragging) {
           suppressClick = true;
           setTimeout(() => { suppressClick = false; }, 0);
           slides.classList.remove('is-dragging');
           slides.style.removeProperty('--archive-drag-x');
-        } else if (card && Math.abs(dx) < 10 && Math.abs(dy) < 10 && card.dataset.position !== 'center') {
-          suppressClick = true;
-          setTimeout(() => { suppressClick = false; }, 0);
-          const direction = card.dataset.position === 'next' ? 1 : -1;
-          show((current + direction + benefits.length) % benefits.length, direction);
         }
         schedule();
-      });
-      slides.addEventListener('pointercancel', (event) => {
-        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+      };
+      window.addEventListener('pointerup', (event) => finishPointer(event, false));
+      window.addEventListener('pointercancel', (event) => finishPointer(event, true));
+      window.addEventListener('blur', () => {
+        if (!pointerStart) return;
         pointerStart = null;
-        releasePointer(event.pointerId);
+        touching = false;
+        mouseHovered = false;
+        suppressClick = false;
         slides.classList.remove('is-dragging');
         slides.style.removeProperty('--archive-drag-x');
         schedule();
@@ -494,12 +554,33 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
         show((current + direction + benefits.length) % benefits.length, direction);
         schedule();
       });
+      slides.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          show((current + 1) % benefits.length, 1);
+          schedule();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          show((current - 1 + benefits.length) % benefits.length, -1);
+          schedule();
+        }
+      });
       slides.append(controls);
       benefitCarousel.replaceChildren(header, slides);
-      benefitCarousel.addEventListener('mouseenter', pause);
-      benefitCarousel.addEventListener('mouseleave', schedule);
-      benefitCarousel.addEventListener('focusin', pause);
-      benefitCarousel.addEventListener('focusout', () => setTimeout(schedule, 0));
+      benefitCarousel.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') { mouseHovered = true; pause(); }
+      });
+      benefitCarousel.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') { mouseHovered = false; schedule(); }
+      });
+      benefitCarousel.addEventListener('focusin', (event) => {
+        keyboardFocused = Boolean(event.target?.matches?.(':focus-visible'));
+        if (keyboardFocused) pause();
+      });
+      benefitCarousel.addEventListener('focusout', () => setTimeout(() => {
+        keyboardFocused = Boolean(benefitCarousel.querySelector(':focus-visible')) || slides.matches(':focus-visible');
+        schedule();
+      }, 0));
       document.addEventListener('visibilitychange', schedule);
       reducedMotion.addEventListener('change', schedule);
       if ('IntersectionObserver' in window) {

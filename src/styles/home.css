@@ -512,7 +512,7 @@
         width: 6.5px;
         height: 1.8px;
         border-radius: 999px;
-        background: #fff;
+        background: #1f1f1f;
         opacity: 0;
         transform-origin: right center;
         will-change: transform, opacity;
@@ -547,9 +547,14 @@
         width: 2.5px;
         height: 2.5px;
         border-radius: 999px;
-        background: #fff;
+        background: #1f1f1f;
         opacity: 0;
         will-change: transform, opacity;
+      }
+
+      html[data-theme="dark"] .bio-longboard-spark,
+      html[data-theme="dark"] .bio-longboard-ember {
+        background: #fff;
       }
 
       .bio-longboard-ember--2,
@@ -1622,84 +1627,122 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
   .archive-preview > video.md\:hidden { display: none; }
 }
 
-.archive-preview .playbis-phone {
-  align-self: center;
-  height: 92%;
-  margin-top: 0;
+#case1 .archive-preview,
+#case2 .archive-preview {
+  height: 400px;
+}
+
+@media (min-width: 640px) {
+  #case1 .archive-preview,
+  #case2 .archive-preview {
+    height: 460px;
+  }
+}
+
+#case1 .archive-preview {
+  align-items: flex-start;
+  padding-top: 24px;
+}
+
+#case1 .archive-preview .playbis-phone {
+  align-self: flex-start;
+  flex: none;
+  width: auto;
+  height: 133%;
+  max-width: none;
+  margin: 0;
   transform: none;
 }
 
-.archive-benefit-slides { position: relative; width: 100%; height: 100%; overflow: hidden; }
-.archive-preview .archive-benefit-slide {
-  position: absolute;
-  inset: 0;
+.archive-benefit-slides {
+  position: relative;
   width: 100%;
   height: 100%;
-  margin: 0;
-  padding: 0;
   overflow: hidden;
-  opacity: 0;
-  transform: none;
-  transition: opacity 350ms ease;
-}
-.archive-preview .archive-benefit-slide.is-active { opacity: 1; }
-.archive-preview .archive-benefit-slide:hover { transform: none; }
-.archive-preview .archive-benefit-slide .topIcon { position: absolute; top: -8px; left: 50%; width: 90px; height: 90px; margin: 0; transform: translateX(-50%); }
-.archive-preview .archive-benefit-slide h2 { position: relative; z-index: 1; margin: 58px 0 0; padding: 0 12px; font-size: 22px; line-height: 1.1; transform: none; }
-.archive-preview .archive-benefit-slide video { position: absolute; inset: auto 0 0; z-index: 0; width: 100%; height: auto; margin: 0; }
-.archive-preview .archive-benefit-slide > button { display: none !important; }
-.archive-benefit-controls { display: flex; align-items: center; gap: 5px; padding: 5px; }
-.archive-benefit-controls button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: currentColor; opacity: .3; cursor: pointer; }
-.archive-benefit-controls button.is-active { opacity: 1; }
-.archive-benefit-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .archive-preview .archive-benefit-slide { transition: none; } }
-
-/* Legacy fixed heights must not add empty space beneath the archive row. */
-.archive-track .cases-column > :is(div, section),
-.archive-track > .designathon-card { height: auto; min-height: 0; }
-.portfolio-page { padding-bottom: 1rem; }
-
-/* Center the selected benefit with neighboring designs visible on each side. */
-.archive-benefit-slides {
   background: #fff;
-  perspective: 900px;
+  perspective: 960px;
   perspective-origin: center;
-  cursor: grab;
   touch-action: pan-y;
   user-select: none;
 }
-.archive-benefit-slides:active { cursor: grabbing; }
+.archive-benefit-slides:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 .archive-benefit-slides video { pointer-events: none; }
+
 .archive-preview .archive-benefit-slide {
-  top: 20%;
+  position: absolute;
+  top: 48px;
   bottom: auto;
   left: calc(50% + var(--archive-drag-x, 0px));
-  width: 60%;
-  height: 68%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: min(68%, 296px);
+  height: calc(100% - 98px);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 26px;
   overflow: visible;
   opacity: 1;
   z-index: 1;
   transform: translateX(-50%);
   transform-style: preserve-3d;
-  transition: left 500ms cubic-bezier(.22, .75, .25, 1), transform 500ms cubic-bezier(.22, .75, .25, 1), opacity 250ms ease;
+  box-shadow: none;
+  transition:
+    left 500ms cubic-bezier(.22, .75, .25, 1),
+    transform 500ms cubic-bezier(.22, .75, .25, 1),
+    opacity 280ms ease;
 }
-.archive-preview .archive-benefit-slide.is-active { z-index: 2; }
-.archive-preview .archive-benefit-slide[data-position="previous"] { left: calc(-12% + var(--archive-drag-x, 0px)); transform: translateX(-50%) rotateY(22deg) scale(.94) translateZ(-24px); }
-.archive-preview .archive-benefit-slide[data-position="next"] { left: calc(112% + var(--archive-drag-x, 0px)); transform: translateX(-50%) rotateY(-22deg) scale(.94) translateZ(-24px); }
-.archive-preview .archive-benefit-slide[data-position="hidden-previous"] { left: calc(-70% + var(--archive-drag-x, 0px)); opacity: 0; pointer-events: none; }
-.archive-preview .archive-benefit-slide[data-position="hidden-next"] { left: calc(170% + var(--archive-drag-x, 0px)); opacity: 0; pointer-events: none; }
+.archive-preview .archive-benefit-slide.is-active {
+  z-index: 2;
+  opacity: 1;
+  box-shadow: none;
+}
+.archive-preview .archive-benefit-slide[data-position="previous"] {
+  left: calc(50% - min(64.6%, 281px) - 16px + var(--archive-drag-x, 0px));
+  opacity: 0.72;
+  transform: translateX(-50%) rotateY(14deg) scale(0.9) translateZ(-24px);
+}
+.archive-preview .archive-benefit-slide[data-position="next"] {
+  left: calc(50% + min(64.6%, 281px) + 16px + var(--archive-drag-x, 0px));
+  opacity: 0.72;
+  transform: translateX(-50%) rotateY(-14deg) scale(0.9) translateZ(-24px);
+}
+.archive-preview .archive-benefit-slide[data-position="hidden-previous"] {
+  left: calc(50% - min(128%, 560px) + var(--archive-drag-x, 0px));
+  opacity: 0;
+  pointer-events: none;
+}
+.archive-preview .archive-benefit-slide[data-position="hidden-next"] {
+  left: calc(50% + min(128%, 560px) + var(--archive-drag-x, 0px));
+  opacity: 0;
+  pointer-events: none;
+}
 .archive-benefit-slides.is-dragging .archive-benefit-slide { transition: none !important; }
 .archive-preview .archive-benefit-slide[data-position="previous"],
 .archive-preview .archive-benefit-slide[data-position="next"] { cursor: pointer; }
 .archive-preview .archive-benefit-slide:hover { transform: translateX(-50%); }
-.archive-preview .archive-benefit-slide[data-position="previous"]:hover { transform: translateX(-50%) rotateY(22deg) scale(.94) translateZ(-24px); }
-.archive-preview .archive-benefit-slide[data-position="next"]:hover { transform: translateX(-50%) rotateY(-22deg) scale(.94) translateZ(-24px); }
+.archive-preview .archive-benefit-slide[data-position="previous"]:hover {
+  opacity: 0.9;
+  transform: translateX(-50%) rotateY(14deg) scale(0.92) translateZ(-20px);
+}
+.archive-preview .archive-benefit-slide[data-position="next"]:hover {
+  opacity: 0.9;
+  transform: translateX(-50%) rotateY(-14deg) scale(0.92) translateZ(-20px);
+}
 .archive-preview .archive-benefit-slide .topIcon,
 .archive-preview .archive-benefit-slide:hover .topIcon {
-  top: -22px;
-  z-index: 3;
-  width: 84px;
+  position: absolute;
+  top: -35px;
+  left: 50%;
+  z-index: 4;
+  width: 124px;
   height: auto;
+  margin: 0;
   overflow: visible;
   transform: translateX(-50%);
 }
@@ -1707,44 +1750,115 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
   transform: none;
 }
 .archive-preview .archive-benefit-slide .topIcon > path:not(:first-child) {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 500ms cubic-bezier(.22, .75, .25, 1);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: translateY(11px) scale(0.92);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.archive-preview .archive-benefit-slide.is-active .topIcon > path:not(:first-child) { transform: translateY(-6px); }
-.archive-preview .archive-benefit-slide h2 { margin-top: 28px; font-size: 16px; }
+.archive-preview .archive-benefit-slide.is-active .topIcon > path:not(:first-child) {
+  transform: translateY(-6px) scale(1);
+  transition: transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms;
+}
+.archive-preview .archive-benefit-slide h2 {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  margin: 42px 0 4px;
+  padding: 0 16px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  transform: none;
+}
 .archive-preview .archive-benefit-slide video {
-  z-index: 2;
-  height: auto;
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: center bottom;
+  border-radius: 0 0 26px 26px;
   mix-blend-mode: darken;
 }
+.archive-preview .archive-benefit-slide > button { display: none !important; }
+
+/* Legacy fixed heights must not add empty space beneath the archive row. */
+.archive-track .cases-column > :is(div, section),
+.archive-track > .designathon-card { height: auto; min-height: 0; }
+.portfolio-page { padding-bottom: 1rem; }
+
 .archive-benefit-controls {
   position: absolute;
   z-index: 10;
-  bottom: calc(4% - 8px);
+  bottom: 12px;
   left: 50%;
+  display: flex;
+  align-items: center;
+  padding: 4px;
   transform: translateX(-50%) translateZ(40px);
   color: #292929;
   gap: 6px;
   pointer-events: auto;
 }
-.archive-benefit-controls button {
+.archive-benefit-controls button.archive-benefit-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(17, 17, 17, 0.55);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.archive-benefit-controls button.archive-benefit-arrow:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111;
+}
+.archive-benefit-controls button.archive-benefit-arrow:active {
+  transform: scale(0.92);
+}
+.archive-benefit-controls button.archive-benefit-arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.archive-benefit-controls button.archive-benefit-arrow svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.archive-benefit-controls button.archive-benefit-pill {
   position: relative;
-  width: 24px;
+  width: 26px;
   height: 22px;
   padding: 8px 0;
+  border: 0;
   border-radius: 999px;
   background: transparent;
   opacity: 1;
+  cursor: pointer;
 }
-.archive-benefit-controls button::before {
+.archive-benefit-controls button.archive-benefit-pill:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.archive-benefit-controls button.archive-benefit-pill::before {
   content: "";
   position: absolute;
   inset: 8px 0;
   border-radius: 999px;
   background: #dcdcdc;
 }
-.archive-benefit-controls button > span {
+.archive-benefit-controls button.archive-benefit-pill > span {
   position: absolute;
   inset: 8px 0;
   border-radius: 999px;
@@ -1752,17 +1866,24 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
   transform: scaleX(0);
   transform-origin: left center;
 }
-.archive-benefit-controls button.is-active > span {
+.archive-benefit-controls button.archive-benefit-pill.is-active > span {
   animation: archive-benefit-progress var(--archive-rotation-duration, 4500ms) linear forwards;
 }
-.archive-benefit-controls.is-paused button > span { animation-play-state: paused; }
+.archive-benefit-controls.is-paused button.archive-benefit-pill > span { animation-play-state: paused; }
 @keyframes archive-benefit-progress { to { transform: scaleX(1); } }
 html[data-theme="dark"] #case2 .archive-preview { background: #2a2a2a; }
 html[data-theme="dark"] .archive-benefit-slides { background: #2a2a2a; }
 html[data-theme="dark"] .archive-benefit-slide .topIcon > path:first-child { fill: #2a2a2a; }
-html[data-theme="dark"] .archive-benefit-controls button { background: transparent; }
-html[data-theme="dark"] .archive-benefit-controls button::before { background: #686868; }
-html[data-theme="dark"] .archive-benefit-controls button > span { background: #f3f3f3; }
+html[data-theme="dark"] .archive-benefit-controls button.archive-benefit-arrow {
+  color: rgba(255, 255, 255, 0.65);
+}
+html[data-theme="dark"] .archive-benefit-controls button.archive-benefit-arrow:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+html[data-theme="dark"] .archive-benefit-controls button.archive-benefit-pill { background: transparent; }
+html[data-theme="dark"] .archive-benefit-controls button.archive-benefit-pill::before { background: #686868; }
+html[data-theme="dark"] .archive-benefit-controls button.archive-benefit-pill > span { background: #f3f3f3; }
 
 /* Wood&Room logo motion plays continuously; expose a discreet pause/play control on hover. */
 #case4 .hover-play-badge { display: none !important; }
@@ -1796,7 +1917,8 @@ html[data-theme="dark"] .archive-benefit-controls button > span { background: #f
   #case4 .archive-video-toggle { transition: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .archive-preview .archive-benefit-slide { transition: none; }
+  .archive-preview .archive-benefit-slide,
+  .archive-preview .archive-benefit-slide .topIcon > path:not(:first-child) { transition: none; }
 }
 
 /* Project navigation: sidebar index, feature-flag toggle, floating Up Next pill, and Next Section Peek. */

@@ -101,7 +101,7 @@ const EXERCISE_EDITOR_CARD = {
   alt: "Exercise editor demo",
   triggerClass: "gym-demo-exercise-editor",
   videoClass: "gym-demo-video-exercise-editor",
-  bg: "bg-white",
+  bg: "bg-[#f6f6f6]",
 } as const;
 
 const WEIGHT_REPS_CARD = {
@@ -699,18 +699,30 @@ const WEIGHT_REPS_CARD = {
     transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .gym-demo-muscle, .gym-demo-exercise-editor, .gym-demo-weight-reps {
+  .gym-demo-exercise-editor {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .gym-demo-video-exercise-editor {
+    transform: translate3d(0, 0, 0);
+    transform-origin: top center;
+    backface-visibility: hidden;
+    will-change: transform;
+    transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gym-demo-muscle, .gym-demo-weight-reps {
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .gym-demo-video-muscle, .gym-demo-video-exercise-editor, .gym-demo-video-weight-reps {
+  .gym-demo-video-muscle, .gym-demo-video-weight-reps {
     transform-origin: center;
     backface-visibility: hidden;
     transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .gym-demo-video-muscle { transform: scale(1.02); }
-  .gym-demo-video-exercise-editor { transform: scale(0.94); }
 
   .gym-demo-gif {
     display: none;
@@ -746,6 +758,10 @@ const WEIGHT_REPS_CARD = {
       transform: translate3d(0, 0, 0) scale(1.02);
     }
 
+    .gym-demo-exercise-editor:hover .gym-demo-video-exercise-editor {
+      transform: translate3d(0, 0, 0) scale(1.02);
+    }
+
     .gym-demo-pr:hover .gym-demo-video-pr {
       transform: translate3d(0, -0.1rem, 0) scale(1.02)
         rotateX(10deg);
@@ -759,6 +775,7 @@ const WEIGHT_REPS_CARD = {
 
     .gym-demo-video-timer,
     .gym-demo-video-chin,
+    .gym-demo-video-exercise-editor,
     .gym-demo-video-pr {
       transform: none;
       transition: none;

@@ -118,8 +118,12 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+.bio-mark-label-spacer::after {
+  content: none;
+}
+
 .bio-mark.is-shimmering .bio-mark-media::after,
-.bio-mark.is-shimmering .bio-mark-label::after {
+.bio-mark.is-shimmering .bio-mark-label:not(.bio-mark-label-spacer)::after {
   opacity: 1;
   animation: bio-metal-shimmer 1.1s linear forwards;
 }
@@ -128,20 +132,51 @@ body {
   animation: bio-metal-shimmer-name 0.45s linear forwards;
 }
 
-/* Treat the shield and wordmark as one continuous shimmer surface. */
+/* Treat the shield and expanded wordmark as one continuous shimmer surface. */
 .bio-mark--jwu .bio-mark-media::after,
-.bio-mark--jwu .bio-mark-label::after {
+.bio-mark--jwu .bio-mark-label--torph::after {
   background-size: 128px 100%;
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 25%,
+    rgba(147, 197, 253, 0.38) 40%,
+    rgba(210, 232, 255, 0.98) 50%,
+    rgba(147, 197, 253, 0.38) 60%,
+    transparent 75%,
+    transparent 100%
+  );
+}
+
+html[data-theme="dark"] .bio-mark--jwu .bio-mark-label--torph::after {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 25%,
+    rgba(59, 130, 246, 0.28) 40%,
+    rgba(96, 165, 250, 0.72) 50%,
+    rgba(59, 130, 246, 0.28) 60%,
+    transparent 75%,
+    transparent 100%
+  );
 }
 
 .bio-mark.is-shimmering.bio-mark--jwu .bio-mark-media::after {
   animation-name: bio-jwu-shimmer-logo;
+  animation-duration: 0.68s;
+  animation-timing-function: cubic-bezier(0.38, 0.15, 0.68, 0.52);
   animation-delay: 0ms;
 }
 
-.bio-mark.is-shimmering.bio-mark--jwu .bio-mark-label::after {
+.bio-mark.is-shimmering.bio-mark--jwu .bio-mark-label--torph::after {
   animation-name: bio-jwu-shimmer-label;
-  animation-delay: 50ms;
+  animation-duration: 0.68s;
+  animation-timing-function: cubic-bezier(0.38, 0.15, 0.68, 0.52);
+  animation-delay: 0ms;
+}
+
+.bio-mark--jwu:not(.is-expanded) .bio-mark-label--torph::after {
+  opacity: 0;
 }
 
 .bio-mark:focus-visible {
@@ -170,19 +205,19 @@ body {
 
 @keyframes bio-jwu-shimmer-logo {
   from {
-    background-position: -120px 0;
+    background-position: -102px 0;
   }
   to {
-    background-position: 80px 0;
+    background-position: 115px 0;
   }
 }
 
 @keyframes bio-jwu-shimmer-label {
   from {
-    background-position: -142px 0;
+    background-position: -121px 0;
   }
   to {
-    background-position: 58px 0;
+    background-position: 96px 0;
   }
 }
 

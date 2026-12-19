@@ -60,6 +60,7 @@
         respectReducedMotion: true,
         plugins: [classic(), jwuAcronymPlugin],
       });
+      jwuMorphEl.dataset.text = JWU_SHORT;
       morph.update(JWU_SHORT);
 
       let active = false;
@@ -68,6 +69,7 @@
         active = expanded;
         aboutEl?.classList.toggle("is-jwu-hovered", expanded);
         jwuLink.classList.toggle("is-expanded", expanded);
+        jwuMorphEl.dataset.text = expanded ? JWU_FULL : JWU_SHORT;
         morph?.update(expanded ? JWU_FULL : JWU_SHORT);
       };
 

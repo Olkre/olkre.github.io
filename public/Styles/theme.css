@@ -141,6 +141,10 @@ html[data-theme="dark"] .contact-email {
   color: #f3f3f3;
 }
 
+.gym-wrcards .benefit-silhouette {
+  filter: brightness(0.92);
+}
+
 html[data-theme="dark"] .gym-wrcards .benefit-silhouette {
   filter: brightness(0.12);
 }
@@ -157,6 +161,7 @@ html[data-theme="dark"] .gym-screens-hover {
 }
 
 /* Mask baked-in white video backdrops in dark mode so mockups sit on #2a2a2a. */
+html[data-theme="dark"] .gym-demo-exercise-editor,
 html[data-theme="dark"] .gym-demo-weight-reps {
   background-color: #2a2a2a;
 }
