@@ -216,10 +216,12 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
 
   function playShimmer(mark) {
     if (!mark || mark.dataset.shimmerRunning === "1") return;
+    const targets = mark.querySelectorAll(
+      ".bio-mark-media, .bio-mark-label:not(.bio-mark-label-spacer)"
+    );
+    let pending = targets.length;
+    if (pending === 0) return;
     mark.dataset.shimmerRunning = "1";
-    let pending = mark.querySelectorAll(
-      ".bio-mark-media, .bio-mark-label"
-    ).length;
 
     const onEnd = (event) => {
       const name = event.animationName || "";
@@ -250,12 +252,10 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
   }, 180);
 })();
 
-// Arrange archive previews and navigation like the project rows above.
+// Arrange archive previews in the vertical grid.
 (() => {
   const track = document.querySelector('.archive-track');
-  const previous = document.querySelector('.archive-arrow--prev');
-  const next = document.querySelector('.archive-arrow--next');
-  if (!track || !previous || !next) return;
+  if (!track) return;
 
   ['#case4', '#case-wr-scaling'].forEach((selector) => {
     const archivedCard = track.querySelector(selector);
@@ -307,6 +307,10 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
     if (header && benefits.length) {
       const slides = document.createElement('div');
       slides.className = 'archive-benefit-slides';
+      slides.tabIndex = 0;
+      slides.setAttribute('role', 'region');
+      slides.setAttribute('aria-roledescription', 'carousel');
+      slides.setAttribute('aria-label', '3D Benefit cards');
       const controls = document.createElement('div');
       controls.className = 'archive-benefit-controls';
       controls.setAttribute('role', 'group');
@@ -316,23 +320,61 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       let current = 0;
       let timer;
       let visible = false;
+      let mouseHovered = false;
+      let touching = false;
+      let keyboardFocused = false;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       benefits.forEach((benefit) => {
         benefit.classList.add('archive-benefit-slide');
-        benefit.querySelector('.topIcon > path:first-child')?.setAttribute('transform', 'translate(0 -64)');
         slides.append(benefit);
       });
+      const stopControlEvent = (event) => {
+        event.stopPropagation();
+      };
+      controls.addEventListener('pointerdown', stopControlEvent);
+      controls.addEventListener('pointerup', stopControlEvent);
+      controls.addEventListener('click', stopControlEvent);
+
+      const makeArrow = (direction, label, path) => {
+        const arrow = document.createElement('button');
+        arrow.type = 'button';
+        arrow.className = 'archive-benefit-arrow';
+        arrow.setAttribute('aria-label', label);
+        arrow.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="${path}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        arrow.addEventListener('pointerdown', stopControlEvent);
+        arrow.addEventListener('click', (event) => {
+          event.stopPropagation();
+          suppressClick = false;
+          show((current + direction + benefits.length) % benefits.length, direction);
+          schedule();
+        });
+        return arrow;
+      };
+
+      const prevArrow = makeArrow(-1, 'Previous benefit card', 'M10 3.5 5.5 8 10 12.5');
+      const nextArrow = makeArrow(1, 'Next benefit card', 'M6 3.5 10.5 8 6 12.5');
+      controls.append(prevArrow);
+
       const buttons = benefitSources.map((benefit, index) => {
         const button = document.createElement('button');
         button.type = 'button';
+        button.className = 'archive-benefit-pill';
         button.setAttribute('aria-label', `Show ${benefit.querySelector('h2')?.textContent.trim() || 'benefit design'}`);
         const progress = document.createElement('span');
         progress.setAttribute('aria-hidden', 'true');
         button.append(progress);
-        button.addEventListener('click', () => { show(index); schedule(); });
+        button.addEventListener('pointerdown', stopControlEvent);
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          suppressClick = false;
+          show(index);
+          schedule();
+        });
         controls.append(button);
         return button;
       });
+      controls.append(nextArrow);
+
       function show(index, direction = 0, releaseDrag = false) {
         const loopLength = benefits.length;
         index = (index + loopLength) % loopLength;
@@ -340,11 +382,14 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
           const enteringIndex = (current + direction * 2 + loopLength) % loopLength;
           const reposition = benefits[enteringIndex];
           reposition.style.transition = 'none';
-          reposition.dataset.position = direction === 1 ? 'next' : 'previous';
+          reposition.dataset.position = direction === 1 ? 'hidden-next' : 'hidden-previous';
           void reposition.offsetWidth;
           reposition.style.transition = '';
         }
-        if (releaseDrag) slides.classList.remove('is-dragging');
+        if (releaseDrag) {
+          slides.classList.remove('is-dragging');
+          void slides.offsetWidth;
+        }
         current = index;
         benefits.forEach((benefit, i) => {
           const active = i === index;
@@ -376,7 +421,7 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       }
       function schedule() {
         clearTimeout(timer);
-        const canAdvance = visible && !reducedMotion.matches && !document.hidden && !benefitCarousel.matches(':hover, :focus-within');
+        const canAdvance = visible && !reducedMotion.matches && !document.hidden && !mouseHovered && !touching && !keyboardFocused;
         controls.classList.toggle('is-paused', !canAdvance);
         if (canAdvance) {
           timer = setTimeout(() => { show((current + 1) % benefits.length, 1); schedule(); }, rotationDuration);
@@ -387,61 +432,155 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
         controls.classList.add('is-paused');
       }
       let pointerStart = null;
+      let suppressClick = false;
+      const syncHover = (pointerType) => {
+        mouseHovered = pointerType === 'mouse' ? benefitCarousel.matches(':hover') : false;
+      };
       slides.addEventListener('pointerdown', (event) => {
-        if (!event.isPrimary || event.button !== 0 || event.target.closest('.archive-benefit-controls')) return;
+        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('.archive-benefit-controls')) return;
         const card = event.target.closest('.archive-benefit-slide');
-        if (!card) return;
-        pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY, card };
-        slides.setPointerCapture(event.pointerId);
+        const now = performance.now();
+        pointerStart = {
+          id: event.pointerId,
+          pointerType: event.pointerType,
+          x: event.clientX,
+          y: event.clientY,
+          lastX: event.clientX,
+          lastTime: now,
+          vx: 0,
+          axis: null,
+          dragging: false,
+          released: false,
+          card,
+        };
+        touching = true;
+        pause();
       });
-      slides.addEventListener('pointermove', (event) => {
-        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+      window.addEventListener('pointermove', (event) => {
+        if (!pointerStart || pointerStart.id !== event.pointerId || pointerStart.released) return;
         const dx = event.clientX - pointerStart.x;
         const dy = event.clientY - pointerStart.y;
-        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
-        pointerStart.dragging = true;
-        slides.classList.add('is-dragging');
-        slides.style.setProperty('--archive-drag-x', `${dx}px`);
-        event.preventDefault();
-      });
-      slides.addEventListener('pointerup', (event) => {
-        if (!pointerStart || pointerStart.id !== event.pointerId) return;
-        const { x, y, card, dragging } = pointerStart;
-        pointerStart = null;
-        const dx = event.clientX - x;
-        const dy = event.clientY - y;
-        if (dragging && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (!pointerStart.axis) {
+          if (Math.hypot(dx, dy) < 8) return;
+          if (Math.abs(dy) >= Math.abs(dx) * 0.85) {
+            pointerStart.axis = 'y';
+            touching = false;
+            schedule();
+            return;
+          }
+          pointerStart.axis = 'x';
+          pointerStart.dragging = true;
+          slides.classList.add('is-dragging');
+        }
+        if (pointerStart.axis !== 'x') return;
+        const now = performance.now();
+        const dt = now - pointerStart.lastTime;
+        if (dt > 0) pointerStart.vx = (event.clientX - pointerStart.lastX) / dt;
+        pointerStart.lastX = event.clientX;
+        pointerStart.lastTime = now;
+        const triggerDistance = Math.max(28, Math.min(48, slides.clientWidth * 0.1));
+        const flicked = Math.abs(pointerStart.vx) > 0.35 && Math.abs(dx) > 14 && Math.sign(pointerStart.vx) === Math.sign(dx);
+        if (Math.abs(dx) >= triggerDistance || flicked) {
+          pointerStart.released = true;
+          touching = false;
+          suppressClick = true;
+          syncHover(pointerStart.pointerType);
           const direction = dx < 0 ? 1 : -1;
-          show((current + direction + benefits.length) % benefits.length, direction, dragging);
+          show((current + direction + benefits.length) % benefits.length, direction, true);
           schedule();
-        } else if (dragging) {
+          event.preventDefault();
+          return;
+        }
+        const pushDx = dx * 0.45;
+        slides.style.setProperty('--archive-drag-x', `${pushDx}px`);
+        event.preventDefault();
+      }, { passive: false });
+      const finishPointer = (event, cancelled = false) => {
+        if (!pointerStart || pointerStart.id !== event.pointerId) return;
+        const { x, y, card, dragging, released, pointerType } = pointerStart;
+        pointerStart = null;
+        syncHover(pointerType);
+        if (released) {
+          setTimeout(() => { suppressClick = false; }, 0);
+          schedule();
+          return;
+        }
+        touching = false;
+        if (cancelled) {
           slides.classList.remove('is-dragging');
           slides.style.removeProperty('--archive-drag-x');
-        } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && card.dataset.position !== 'center') {
+          schedule();
+          return;
+        }
+        const dx = event.clientX - x;
+        const dy = event.clientY - y;
+        if (card && slides.contains(event.target) && Math.hypot(dx, dy) < 14 && card.dataset.position !== 'center') {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+          slides.classList.remove('is-dragging');
+          slides.style.removeProperty('--archive-drag-x');
           const direction = card.dataset.position === 'next' ? 1 : -1;
           show((current + direction + benefits.length) % benefits.length, direction);
-          schedule();
+        } else if (dragging) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+          slides.classList.remove('is-dragging');
+          slides.style.removeProperty('--archive-drag-x');
         }
-      });
-      slides.addEventListener('pointercancel', () => {
+        schedule();
+      };
+      window.addEventListener('pointerup', (event) => finishPointer(event, false));
+      window.addEventListener('pointercancel', (event) => finishPointer(event, true));
+      window.addEventListener('blur', () => {
+        if (!pointerStart) return;
         pointerStart = null;
+        touching = false;
+        mouseHovered = false;
+        suppressClick = false;
         slides.classList.remove('is-dragging');
         slides.style.removeProperty('--archive-drag-x');
+        schedule();
       });
       slides.addEventListener('dragstart', (event) => event.preventDefault());
       slides.addEventListener('click', (event) => {
+        if (event.target.closest('.archive-benefit-controls')) return;
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
         const card = event.target.closest('.archive-benefit-slide');
         if (!card || card.dataset.position === 'center') return;
         const direction = card.dataset.position === 'next' ? 1 : -1;
         show((current + direction + benefits.length) % benefits.length, direction);
         schedule();
       });
+      slides.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          show((current + 1) % benefits.length, 1);
+          schedule();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          show((current - 1 + benefits.length) % benefits.length, -1);
+          schedule();
+        }
+      });
       slides.append(controls);
       benefitCarousel.replaceChildren(header, slides);
-      benefitCarousel.addEventListener('mouseenter', pause);
-      benefitCarousel.addEventListener('mouseleave', schedule);
-      benefitCarousel.addEventListener('focusin', pause);
-      benefitCarousel.addEventListener('focusout', () => setTimeout(schedule, 0));
+      benefitCarousel.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') { mouseHovered = true; pause(); }
+      });
+      benefitCarousel.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') { mouseHovered = false; schedule(); }
+      });
+      benefitCarousel.addEventListener('focusin', (event) => {
+        keyboardFocused = Boolean(event.target?.matches?.(':focus-visible'));
+        if (keyboardFocused) pause();
+      });
+      benefitCarousel.addEventListener('focusout', () => setTimeout(() => {
+        keyboardFocused = Boolean(benefitCarousel.querySelector(':focus-visible')) || slides.matches(':focus-visible');
+        schedule();
+      }, 0));
       document.addEventListener('visibilitychange', schedule);
       reducedMotion.addEventListener('change', schedule);
       if ('IntersectionObserver' in window) {
@@ -469,6 +608,18 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       crop.className = "designathon-crop";
       designathonVideo.replaceWith(crop);
       crop.append(designathonVideo);
+
+      const seekToMidpoint = () => {
+        if (designathonVideo.dataset.initialSeekDone === "1") return;
+        const duration = designathonVideo.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        designathonVideo.dataset.initialSeekDone = "1";
+        try {
+          designathonVideo.currentTime = Math.min(duration * 0.55, Math.max(0, duration - 1));
+        } catch {}
+      };
+      if (designathonVideo.readyState >= 1) seekToMidpoint();
+      else designathonVideo.addEventListener("loadedmetadata", seekToMidpoint, { once: true });
     }
     const videoToggle = header.querySelector(".archive-video-toggle");
     if (videoToggle) preview.append(videoToggle);
@@ -499,57 +650,4 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
     }
     card.prepend(preview);
   });
-
-  const dots = document.createElement('div');
-  dots.className = 'archive-dots';
-  dots.setAttribute('role', 'group');
-  dots.setAttribute('aria-label', 'Choose archive project');
-  previous.after(dots);
-  const visibleCards = () => cards.filter((card) => card.getClientRects().length);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let dotButtons = [];
-  const startEdge = () => track.getBoundingClientRect().left + (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
-  const moveTo = (card) => {
-    if (!card) return;
-    track.scrollTo({ left: track.scrollLeft + card.getBoundingClientRect().left - startEdge(), behavior: reduced.matches ? 'instant' : 'smooth' });
-  };
-  const rebuildDots = () => {
-    dots.replaceChildren();
-    dotButtons = visibleCards().map((card) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'archive-dot';
-      button.setAttribute('aria-label', `Show ${card.querySelector('h4')?.textContent.trim() || 'project'}`);
-      button.addEventListener('click', () => moveTo(card));
-      dots.append(button);
-      return button;
-    });
-    update();
-  };
-  const update = () => {
-    const shown = visibleCards();
-    const left = startEdge();
-    let selected = 0;
-    shown.forEach((card, index) => {
-      if (Math.abs(card.getBoundingClientRect().left - left) < Math.abs(shown[selected].getBoundingClientRect().left - left)) selected = index;
-    });
-    previous.disabled = track.scrollLeft <= 1;
-    next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
-    dotButtons.forEach((button, index) => {
-      const active = index === selected;
-      button.classList.toggle('is-active', active);
-      if (active) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-  };
-  const move = (direction) => {
-    const shown = visibleCards();
-    const active = Math.max(0, dotButtons.findIndex((dot) => dot.classList.contains('is-active')));
-    moveTo(shown[Math.max(0, Math.min(shown.length - 1, active + direction))]);
-  };
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  track.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', rebuildDots);
-  rebuildDots();
 })();

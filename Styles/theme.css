@@ -141,13 +141,70 @@ html[data-theme="dark"] .contact-email {
   color: #f3f3f3;
 }
 
+.gym-wrcards .benefit-silhouette {
+  filter: brightness(0.92);
+}
+
 html[data-theme="dark"] .gym-wrcards .benefit-silhouette {
   filter: brightness(0.12);
 }
 
+/* Soften the phone-strip hover halo in dark mode so it reads as a subtle #3c3c3c cushion on #2a2a2a. */
+html[data-theme="dark"] .gym-screens-hover {
+  filter: brightness(0.26);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .gym-screens:hover .gym-screens-stack > img:last-child {
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+  }
+}
+
+/* Mask baked-in white video backdrops in dark mode so mockups sit on #2a2a2a. */
+html[data-theme="dark"] .gym-demo-exercise-editor,
+html[data-theme="dark"] .gym-demo-weight-reps {
+  background-color: #2a2a2a;
+}
+
+html[data-theme="dark"] .gym-demo-video-exercise-editor {
+  -webkit-mask-image: url("/images/gym-masks/exercise-editor-mask.png");
+  mask-image: url("/images/gym-masks/exercise-editor-mask.png");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+html[data-theme="dark"] .gym-demo-video-weight-reps {
+  -webkit-mask-image: url("/images/gym-masks/weight-reps-mask.png");
+  mask-image: url("/images/gym-masks/weight-reps-mask.png");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+html[data-theme="dark"] .gym-demo-video-pr {
+  -webkit-mask-image: url("/images/gym-masks/pr-demo-mask.png");
+  mask-image: url("/images/gym-masks/pr-demo-mask.png");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+html[data-theme="dark"] .gym-demo-video-muscle {
+  filter: invert(0.816) hue-rotate(180deg) contrast(1.06);
+}
+
+html[data-theme="dark"] #case1 .archive-preview {
+  background-color: #2a2a2a;
+}
+
 
 /* The Wood&Room logo footage has a white background baked into the video. */
-html[data-theme="dark"] #case4 {
+html[data-theme="dark"] #case4,
+html[data-theme="dark"] .wr-logo-card {
   background-color: #fff;
   color: #101010;
 }
