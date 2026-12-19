@@ -1121,20 +1121,18 @@
           padding: 1.75rem;
           padding-left: calc(1.75rem + var(--sidebar-edge-inset));
           border-radius: 0;
-          background: rgba(255, 255, 255, 0.62);
-          border-right: 1px solid rgba(255, 255, 255, 0.72);
+          background: rgba(255, 255, 255, 0.74);
+          border-right: 1px solid rgba(255, 255, 255, 0.78);
           box-shadow:
             0 12px 36px -10px rgba(0, 0, 0, 0.08),
             0 2px 8px -2px rgba(0, 0, 0, 0.04);
-          /* Let bright colors from the mirrored layer bloom through the frosted glass. */
-          -webkit-backdrop-filter: blur(40px) saturate(280%) contrast(38%) brightness(142%);
-          backdrop-filter: blur(40px) saturate(280%) contrast(38%) brightness(142%);
+          transform: translate3d(0, 0, 0);
+          backface-visibility: hidden;
+          contain: layout style;
         }
 
         html[data-theme="dark"] .portfolio-side {
-          -webkit-backdrop-filter: blur(40px) saturate(220%);
-          backdrop-filter: blur(40px) saturate(220%);
-          background: rgba(28, 28, 32, 0.68);
+          background: rgba(28, 28, 32, 0.78);
           border-right-color: rgba(255, 255, 255, 0.12);
           box-shadow:
             0 16px 40px -10px rgba(0, 0, 0, 0.5),
@@ -1934,7 +1932,7 @@ html[data-theme="dark"] .archive-benefit-controls button.archive-benefit-pill > 
 
 html[data-next-peek="on"] .project-section {
   transform-origin: center bottom;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 html[data-next-peek="on"] #project-gym {
@@ -2168,6 +2166,8 @@ html[data-theme="dark"] .feature-flag-toggle.is-on .feature-flag-thumb {
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 html[data-next-peek="off"] .project-next-peek {
@@ -2194,32 +2194,23 @@ html[data-next-peek="off"] .project-next-peek {
   pointer-events: none;
 }
 
-.project-next-peek-blur--1 {
-  -webkit-backdrop-filter: blur(1.5px);
-  backdrop-filter: blur(1.5px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+.project-next-peek-blur--1,
+.project-next-peek-blur--3 {
+  display: none;
 }
 
 .project-next-peek-blur--2 {
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 12%, #000 32%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 12%, #000 32%, #000 100%);
-}
-
-.project-next-peek-blur--3 {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 24%, #000 44%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 24%, #000 44%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 6%, #000 30%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 6%, #000 30%, #000 100%);
 }
 
 .project-next-peek-blur--4 {
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 36%, #000 55%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 36%, #000 55%, #000 100%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 28%, #000 54%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 28%, #000 54%, #000 100%);
 }
 
 .project-next-peek-gradient {
@@ -2331,6 +2322,10 @@ html[data-theme="dark"] .project-next-peek-cta {
     overflow: hidden;
     pointer-events: none;
     user-select: none;
+    background: var(--portfolio-bg);
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    contain: strict;
     -webkit-mask-image: linear-gradient(
       to left,
       rgba(0, 0, 0, 1) 0%,
@@ -2347,19 +2342,36 @@ html[data-theme="dark"] .project-next-peek-cta {
     );
   }
 
+  /*
+   * The blur lives on a viewport-sized clip box, not on the stage: the stage holds a clone of the
+   * whole content column (thousands of px tall), and blurring that every scroll frame was the main
+   * source of dropped frames. The box bleeds past the visible edges so the blur has real content
+   * to sample there instead of fading to transparent.
+   */
+  .sidebar-reflection-blur {
+    --reflection-bleed: 120px;
+    position: absolute;
+    top: calc(var(--reflection-bleed) * -1);
+    bottom: calc(var(--reflection-bleed) * -1);
+    left: calc(var(--reflection-bleed) * -1);
+    right: 0;
+    overflow: hidden;
+    opacity: 0.45;
+    filter: saturate(2.8) contrast(1.1) brightness(1.12) blur(34px);
+    will-change: filter;
+  }
+
+  html[data-theme="dark"] .sidebar-reflection-blur {
+    opacity: 0.42;
+    filter: saturate(2.3) contrast(1.14) brightness(0.92) blur(34px);
+  }
+
   .sidebar-reflection-stage {
     position: absolute;
-    top: 0;
+    top: var(--reflection-bleed);
     left: 100%;
     transform-origin: left top;
     will-change: transform;
-    opacity: 0.62;
-    filter: saturate(2.5) contrast(1.16) brightness(1.04) blur(22px);
-  }
-
-  html[data-theme="dark"] .sidebar-reflection-stage {
-    opacity: 0.57;
-    filter: saturate(2.35) contrast(1.18) brightness(0.92) blur(24px);
   }
 }
 

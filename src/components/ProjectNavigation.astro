@@ -2,7 +2,9 @@
 ---
 
 <div class="sidebar-reflection" aria-hidden="true">
-  <div class="sidebar-reflection-stage"></div>
+  <div class="sidebar-reflection-blur">
+    <div class="sidebar-reflection-stage"></div>
+  </div>
 </div>
 
 <div class="project-next-peek" data-peek-visible="false" aria-hidden="true">
@@ -76,6 +78,17 @@
         .querySelectorAll("script, style, iframe, .sidebar-reflection, .project-up-next, .project-next-peek")
         .forEach((el) => el.remove());
 
+      // Unwrap Astro islands so the clone stays static markup. Left as <astro-island>, each one
+      // hydrates again once the clone is inserted, re-running every React/motion component in a
+      // hidden copy (and logging hydration mismatches because of the tabindex changes below).
+      clone.querySelectorAll("astro-island, astro-slot, astro-static-slot").forEach((island) => {
+        const box = document.createElement("div");
+        box.style.display = "contents";
+        box.append(...Array.from(island.childNodes));
+        island.replaceWith(box);
+      });
+      clone.querySelectorAll("template[data-astro-template]").forEach((el) => el.remove());
+
       const origVideos = Array.from(source.querySelectorAll<HTMLVideoElement>("video"));
       const clonedVideos = Array.from(clone.querySelectorAll<HTMLVideoElement>("video"));
 
@@ -143,10 +156,15 @@
       return clone;
     };
 
-    const syncReflectionLayout = () => {
-      if (!contentEl || !reflectionStage || !reflectionRoot || !desktopMq.matches) return;
-      reflectionStage.style.width = `${contentEl.offsetWidth}px`;
-      const top = contentEl.getBoundingClientRect().top;
+    let contentDocTop = 0;
+    let lastReflectionWidth = 0;
+    let lastContentHeight = 0;
+    let lastContentWidth = 0;
+    let peekContentHeight = 64;
+
+    const syncReflectionPosition = (scrollY: number) => {
+      if (!reflectionStage || !reflectionRoot || !desktopMq.matches) return;
+      const top = Math.round(contentDocTop - scrollY);
       reflectionStage.style.transform = `translate3d(0, ${top}px, 0) scaleX(-1)`;
     };
 
@@ -156,6 +174,7 @@
         reflectionStage.style.transform = "";
       }
       reflectionRoot = null;
+      lastReflectionWidth = 0;
     };
 
     const buildReflection = () => {
@@ -169,7 +188,9 @@
       reflectionStage.innerHTML = "";
       reflectionStage.appendChild(clone);
       reflectionRoot = clone;
-      syncReflectionLayout();
+      lastReflectionWidth = 0;
+      measureLayout();
+      syncReflectionPosition(window.scrollY);
     };
 
     const buildPeekClones = () => {
@@ -232,51 +253,122 @@
       return { top, left };
     };
 
-    const clearTopEdgeCards = () => {
-      topEdgeCards.forEach((card) => {
-        if (card.style.transform) card.style.transform = "";
-        if (card.style.transformOrigin) card.style.transformOrigin = "";
-      });
+    type CardMetric = {
+      card: HTMLElement;
+      docTop: number;
+      height: number;
+      lastTransform: string;
+      lastOrigin: string;
+    };
+    type SectionMetric = {
+      sec: HTMLElement;
+      docTop: number;
+      headerDocTop: number;
+      lastOpacity: string;
+      lastTransform: string;
     };
 
-    const updateTopEdgeCards = (reduceMotion: boolean) => {
-      if (!topEdgeCards.length) return;
+    const cardMetrics: CardMetric[] = topEdgeCards.map((card) => ({
+      card,
+      docTop: 0,
+      height: 0,
+      lastTransform: "",
+      lastOrigin: "",
+    }));
+    const sectionMetrics: SectionMetric[] = sections.map((sec) => ({
+      sec,
+      docTop: 0,
+      headerDocTop: 0,
+      lastOpacity: "",
+      lastTransform: "",
+    }));
+
+    const measureLayout = () => {
+      if (contentEl) {
+        const width = contentEl.offsetWidth;
+        lastContentWidth = width;
+        lastContentHeight = contentEl.offsetHeight;
+        contentDocTop = getDocumentOffset(contentEl).top;
+        if (reflectionStage && reflectionRoot && desktopMq.matches && width !== lastReflectionWidth) {
+          reflectionStage.style.width = `${width}px`;
+          lastReflectionWidth = width;
+        }
+      }
+      if (peekRoot) {
+        peekContentHeight = parseFloat(getComputedStyle(peekRoot).getPropertyValue("--peek-content")) || 64;
+        if (peekEnabled) syncPeekBounds();
+      }
+      for (let i = 0; i < sectionMetrics.length; i += 1) {
+        const m = sectionMetrics[i];
+        const header = (m.sec.firstElementChild as HTMLElement) || m.sec;
+        m.docTop = getDocumentOffset(m.sec).top;
+        m.headerDocTop = getDocumentOffset(header).top;
+      }
+      for (let i = 0; i < cardMetrics.length; i += 1) {
+        const m = cardMetrics[i];
+        m.height = m.card.offsetHeight;
+        m.docTop = getDocumentOffset(m.card).top;
+      }
+    };
+
+    const clearTopEdgeCards = () => {
+      for (let i = 0; i < cardMetrics.length; i += 1) {
+        const m = cardMetrics[i];
+        if (m.lastTransform) {
+          m.card.style.transform = "";
+          m.lastTransform = "";
+        }
+        if (m.lastOrigin) {
+          m.card.style.transformOrigin = "";
+          m.lastOrigin = "";
+        }
+      }
+    };
+
+    const updateTopEdgeCards = (scrollY: number, reduceMotion: boolean) => {
+      if (!cardMetrics.length) return;
       if (reduceMotion) {
         clearTopEdgeCards();
         return;
       }
 
-      const scrollY = window.scrollY;
       const topStartY = 24;
       const bottomEndY = window.innerHeight - 16;
 
-      for (let i = 0; i < topEdgeCards.length; i += 1) {
-        const card = topEdgeCards[i];
-        const height = card.offsetHeight;
-        if (!height) continue;
+      for (let i = 0; i < cardMetrics.length; i += 1) {
+        const m = cardMetrics[i];
+        if (!m.height) continue;
 
-        const top = getDocumentOffset(card).top - scrollY;
-        const bottom = top + height;
+        const top = m.docTop - scrollY;
+        const bottom = top + m.height;
+        let nextTransform = "";
+        let nextOrigin = "";
 
-        if (top < topStartY) {
-          const exitDistance = Math.max(height, 180);
+        if (top < topStartY && bottom > -60) {
+          const exitDistance = Math.max(m.height, 180);
           const raw = Math.min(1, Math.max(0, (topStartY - top) / exitDistance));
           const eased = Math.pow(raw, 1.15);
           const scale = 1 - eased * 0.06;
           const rotateX = eased * 10;
-          card.style.transformOrigin = "center 25%";
-          card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-        } else if (bottom > bottomEndY) {
-          const enterDistance = Math.max(height, 180);
+          nextOrigin = "center 25%";
+          nextTransform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        } else if (bottom > bottomEndY && top < window.innerHeight + 60) {
+          const enterDistance = Math.max(m.height, 180);
           const raw = Math.min(1, Math.max(0, (bottom - bottomEndY) / enterDistance));
           const eased = Math.pow(raw, 1.15);
           const scale = 1 - eased * 0.06;
           const rotateX = -eased * 10;
-          card.style.transformOrigin = "center 75%";
-          card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-        } else {
-          if (card.style.transform) card.style.transform = "";
-          if (card.style.transformOrigin) card.style.transformOrigin = "";
+          nextOrigin = "center 75%";
+          nextTransform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        }
+
+        if (nextOrigin !== m.lastOrigin) {
+          m.card.style.transformOrigin = nextOrigin;
+          m.lastOrigin = nextOrigin;
+        }
+        if (nextTransform !== m.lastTransform) {
+          m.card.style.transform = nextTransform;
+          m.lastTransform = nextTransform;
         }
       }
     };
@@ -399,23 +491,27 @@
     );
 
     let rafId = 0;
+    let needsMeasure = false;
     const updateActive = () => {
       rafId = 0;
-      syncReflectionLayout();
-      if (peekEnabled) syncPeekBounds();
+      if (needsMeasure) {
+        needsMeasure = false;
+        measureLayout();
+      }
+      const scrollY = window.scrollY;
+      syncReflectionPosition(scrollY);
 
       const anchorY = Math.min(window.innerHeight * 0.34, 280);
       let activeIndex = 0;
 
-      for (let i = 0; i < sections.length; i += 1) {
-        const rect = sections[i].getBoundingClientRect();
-        if (rect.top <= anchorY) {
+      for (let i = 0; i < sectionMetrics.length; i += 1) {
+        if (sectionMetrics[i].docTop - scrollY <= anchorY) {
           activeIndex = i;
         }
       }
 
       const nearBottom =
-        window.scrollY + window.innerHeight >=
+        scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 48;
       if (nearBottom) {
         activeIndex = sections.length - 1;
@@ -430,59 +526,50 @@
       });
 
       const reduceMotion = prefersReducedMotion();
-      updateTopEdgeCards(reduceMotion);
+      updateTopEdgeCards(scrollY, reduceMotion);
 
       const nextSection = sections[activeIndex + 1];
-
 
       if (!peekEnabled) {
         setPeekVisibility(false);
         return;
       }
 
-      const peekContentHeight = peekRoot
-        ? parseFloat(getComputedStyle(peekRoot).getPropertyValue("--peek-content")) || 86
-        : 86;
       const peekHeaderY = window.innerHeight - peekContentHeight;
       const overrideStartY = Math.min(window.innerHeight * 0.24, 210);
 
-      // Keep the outgoing section sharp until the next section has actually taken over the upper viewport.
-      sections.forEach((sec, idx) => {
-        const successor = sections[idx + 1];
-        if (!successor || reduceMotion) {
-          sec.style.opacity = "";
-          sec.style.filter = "";
-          sec.style.transform = "";
-          return;
+      for (let idx = 0; idx < sectionMetrics.length; idx += 1) {
+        const m = sectionMetrics[idx];
+        const successor = sectionMetrics[idx + 1];
+        let nextOpacity = "";
+        let nextTransform = "";
+        if (successor && !reduceMotion) {
+          const succTop = successor.headerDocTop - scrollY;
+          if (succTop < overrideStartY && succTop > -120) {
+            const progress = Math.max(0, Math.min(1, (overrideStartY - succTop) / (overrideStartY + 120)));
+            nextOpacity = (1 - progress * 0.45).toFixed(3);
+            nextTransform = `scale(${(1 - progress * 0.012).toFixed(4)})`;
+          } else if (succTop <= -120) {
+            nextOpacity = "0.55";
+            nextTransform = "scale(0.988)";
+          }
         }
-        const succHeader = (successor.firstElementChild as HTMLElement) || successor;
-        const succTop = succHeader.getBoundingClientRect().top;
-        if (succTop < overrideStartY && succTop > -120) {
-          const progress = Math.max(0, Math.min(1, (overrideStartY - succTop) / (overrideStartY + 120)));
-          sec.style.opacity = String(1 - progress * 0.45);
-          sec.style.filter = `blur(${(progress * 3.5).toFixed(2)}px)`;
-          sec.style.transform = `scale(${(1 - progress * 0.012).toFixed(4)})`;
-        } else if (succTop <= -120) {
-          sec.style.opacity = "0.55";
-          sec.style.filter = "blur(3.5px)";
-          sec.style.transform = "scale(0.988)";
-        } else {
-          sec.style.opacity = "";
-          sec.style.filter = "";
-          sec.style.transform = "";
+        if (nextOpacity !== m.lastOpacity) {
+          m.sec.style.opacity = nextOpacity;
+          m.lastOpacity = nextOpacity;
         }
-      });
+        if (nextTransform !== m.lastTransform) {
+          m.sec.style.transform = nextTransform;
+          m.lastTransform = nextTransform;
+        }
+      }
 
       if (!nextSection) {
         setPeekVisibility(false);
         return;
       }
 
-      const nextHeader = (nextSection.firstElementChild as HTMLElement) || nextSection;
-      const nextHeaderTop = nextHeader.getBoundingClientRect().top;
-
-      // Show the pinned peek only while the real next section's header is still below peekHeaderY.
-      // The exact frame it reaches peekHeaderY, unpin instantaneously so the real section moves up with zero duplication.
+      const nextHeaderTop = sectionMetrics[activeIndex + 1].headerDocTop - scrollY;
       if (nextHeaderTop > peekHeaderY) {
         setPeekVisibility(true, nextSection);
       } else {
@@ -495,12 +582,21 @@
       rafId = window.requestAnimationFrame(updateActive);
     };
 
+    const scheduleMeasureAndUpdate = () => {
+      needsMeasure = true;
+      scheduleUpdate();
+    };
+
     window.addEventListener("scroll", scheduleUpdate, { passive: true, signal });
-    window.addEventListener("resize", scheduleUpdate, { passive: true, signal });
+    window.addEventListener("resize", scheduleMeasureAndUpdate, { passive: true, signal });
     desktopMq.addEventListener("change", buildReflection, { signal });
 
     if (contentEl && "ResizeObserver" in window) {
-      resizeObserver = new ResizeObserver(scheduleUpdate);
+      resizeObserver = new ResizeObserver(() => {
+        if (contentEl.offsetWidth !== lastContentWidth || contentEl.offsetHeight !== lastContentHeight) {
+          scheduleMeasureAndUpdate();
+        }
+      });
       resizeObserver.observe(contentEl);
     }
 
@@ -509,6 +605,7 @@
       buildReflection();
       buildPeekClones();
       applyPeekFlag(readInitialPeekFlag(), false);
+      measureLayout();
       updateActive();
     });
 
