@@ -18,7 +18,7 @@ export default function GymBenefitWrCard({
         <BoltCard variant={variant} />
       </div>
       <div className="mt-auto w-full min-w-0">
-        <h3 className="mb-1 text-balance text-[15px] font-extrabold leading-tight tracking-tight text-[#101010]">
+        <h3 className="mb-1 text-balance text-[15px] font-semibold leading-tight tracking-tight text-[#101010]">
           {title}
         </h3>
         <p className="text-balance text-[12px] font-[450] leading-[1.42] tracking-tight text-[#101010] opacity-[0.72]">

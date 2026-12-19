@@ -250,12 +250,10 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
   }, 180);
 })();
 
-// Arrange archive previews and navigation like the project rows above.
+// Arrange archive previews in the vertical grid.
 (() => {
   const track = document.querySelector('.archive-track');
-  const previous = document.querySelector('.archive-arrow--prev');
-  const next = document.querySelector('.archive-arrow--next');
-  if (!track || !previous || !next) return;
+  if (!track) return;
 
   ['#case4', '#case-wr-scaling'].forEach((selector) => {
     const archivedCard = track.querySelector(selector);
@@ -319,9 +317,14 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       benefits.forEach((benefit) => {
         benefit.classList.add('archive-benefit-slide');
-        benefit.querySelector('.topIcon > path:first-child')?.setAttribute('transform', 'translate(0 -64)');
         slides.append(benefit);
       });
+      const stopControlEvent = (event) => {
+        event.stopPropagation();
+      };
+      controls.addEventListener('pointerdown', stopControlEvent);
+      controls.addEventListener('pointerup', stopControlEvent);
+      controls.addEventListener('click', stopControlEvent);
       const buttons = benefitSources.map((benefit, index) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -329,7 +332,13 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
         const progress = document.createElement('span');
         progress.setAttribute('aria-hidden', 'true');
         button.append(progress);
-        button.addEventListener('click', () => { show(index); schedule(); });
+        button.addEventListener('pointerdown', stopControlEvent);
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          suppressClick = false;
+          show(index);
+          schedule();
+        });
         controls.append(button);
         return button;
       });
@@ -340,7 +349,7 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
           const enteringIndex = (current + direction * 2 + loopLength) % loopLength;
           const reposition = benefits[enteringIndex];
           reposition.style.transition = 'none';
-          reposition.dataset.position = direction === 1 ? 'next' : 'previous';
+          reposition.dataset.position = direction === 1 ? 'hidden-next' : 'hidden-previous';
           void reposition.offsetWidth;
           reposition.style.transition = '';
         }
@@ -387,49 +396,98 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
         controls.classList.add('is-paused');
       }
       let pointerStart = null;
+      let suppressClick = false;
+      const releasePointer = (pointerId) => {
+        if (slides.hasPointerCapture?.(pointerId)) {
+          try { slides.releasePointerCapture(pointerId); } catch {}
+        }
+      };
       slides.addEventListener('pointerdown', (event) => {
         if (!event.isPrimary || event.button !== 0 || event.target.closest('.archive-benefit-controls')) return;
         const card = event.target.closest('.archive-benefit-slide');
-        if (!card) return;
-        pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY, card };
+        const now = performance.now();
+        pointerStart = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          lastX: event.clientX,
+          lastTime: now,
+          vx: 0,
+          axis: null,
+          dragging: false,
+          card,
+        };
+        pause();
         slides.setPointerCapture(event.pointerId);
       });
       slides.addEventListener('pointermove', (event) => {
         if (!pointerStart || pointerStart.id !== event.pointerId) return;
         const dx = event.clientX - pointerStart.x;
         const dy = event.clientY - pointerStart.y;
-        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
-        pointerStart.dragging = true;
-        slides.classList.add('is-dragging');
-        slides.style.setProperty('--archive-drag-x', `${dx}px`);
+        if (!pointerStart.axis) {
+          if (Math.hypot(dx, dy) < 6) return;
+          if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+            pointerStart.axis = 'y';
+            releasePointer(event.pointerId);
+            return;
+          }
+          pointerStart.axis = 'x';
+          pointerStart.dragging = true;
+          slides.classList.add('is-dragging');
+        }
+        if (pointerStart.axis !== 'x') return;
+        const now = performance.now();
+        const dt = now - pointerStart.lastTime;
+        if (dt > 0) pointerStart.vx = (event.clientX - pointerStart.lastX) / dt;
+        pointerStart.lastX = event.clientX;
+        pointerStart.lastTime = now;
+        const maxDrag = Math.max(120, slides.clientWidth * 0.68);
+        const clampedDx = Math.max(-maxDrag, Math.min(maxDrag, dx));
+        slides.style.setProperty('--archive-drag-x', `${clampedDx}px`);
         event.preventDefault();
       });
       slides.addEventListener('pointerup', (event) => {
         if (!pointerStart || pointerStart.id !== event.pointerId) return;
-        const { x, y, card, dragging } = pointerStart;
+        const { x, y, vx, card, dragging } = pointerStart;
         pointerStart = null;
+        releasePointer(event.pointerId);
         const dx = event.clientX - x;
         const dy = event.clientY - y;
-        if (dragging && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        const distanceThreshold = Math.max(36, slides.clientWidth * 0.14);
+        const flicked = Math.abs(vx) > 0.35 && Math.abs(dx) > 14 && Math.sign(vx) === Math.sign(dx);
+        if (dragging && (Math.abs(dx) >= distanceThreshold || flicked)) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
           const direction = dx < 0 ? 1 : -1;
-          show((current + direction + benefits.length) % benefits.length, direction, dragging);
-          schedule();
+          show((current + direction + benefits.length) % benefits.length, direction, true);
         } else if (dragging) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
           slides.classList.remove('is-dragging');
           slides.style.removeProperty('--archive-drag-x');
-        } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && card.dataset.position !== 'center') {
+        } else if (card && Math.abs(dx) < 10 && Math.abs(dy) < 10 && card.dataset.position !== 'center') {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
           const direction = card.dataset.position === 'next' ? 1 : -1;
           show((current + direction + benefits.length) % benefits.length, direction);
-          schedule();
         }
+        schedule();
       });
-      slides.addEventListener('pointercancel', () => {
+      slides.addEventListener('pointercancel', (event) => {
+        if (!pointerStart || pointerStart.id !== event.pointerId) return;
         pointerStart = null;
+        releasePointer(event.pointerId);
         slides.classList.remove('is-dragging');
         slides.style.removeProperty('--archive-drag-x');
+        schedule();
       });
       slides.addEventListener('dragstart', (event) => event.preventDefault());
       slides.addEventListener('click', (event) => {
+        if (event.target.closest('.archive-benefit-controls')) return;
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
         const card = event.target.closest('.archive-benefit-slide');
         if (!card || card.dataset.position === 'center') return;
         const direction = card.dataset.position === 'next' ? 1 : -1;
@@ -499,57 +557,4 @@ document.querySelectorAll("#case4, #case5").forEach((card) => {
     }
     card.prepend(preview);
   });
-
-  const dots = document.createElement('div');
-  dots.className = 'archive-dots';
-  dots.setAttribute('role', 'group');
-  dots.setAttribute('aria-label', 'Choose archive project');
-  previous.after(dots);
-  const visibleCards = () => cards.filter((card) => card.getClientRects().length);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let dotButtons = [];
-  const startEdge = () => track.getBoundingClientRect().left + (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
-  const moveTo = (card) => {
-    if (!card) return;
-    track.scrollTo({ left: track.scrollLeft + card.getBoundingClientRect().left - startEdge(), behavior: reduced.matches ? 'instant' : 'smooth' });
-  };
-  const rebuildDots = () => {
-    dots.replaceChildren();
-    dotButtons = visibleCards().map((card) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'archive-dot';
-      button.setAttribute('aria-label', `Show ${card.querySelector('h4')?.textContent.trim() || 'project'}`);
-      button.addEventListener('click', () => moveTo(card));
-      dots.append(button);
-      return button;
-    });
-    update();
-  };
-  const update = () => {
-    const shown = visibleCards();
-    const left = startEdge();
-    let selected = 0;
-    shown.forEach((card, index) => {
-      if (Math.abs(card.getBoundingClientRect().left - left) < Math.abs(shown[selected].getBoundingClientRect().left - left)) selected = index;
-    });
-    previous.disabled = track.scrollLeft <= 1;
-    next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
-    dotButtons.forEach((button, index) => {
-      const active = index === selected;
-      button.classList.toggle('is-active', active);
-      if (active) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-  };
-  const move = (direction) => {
-    const shown = visibleCards();
-    const active = Math.max(0, dotButtons.findIndex((dot) => dot.classList.contains('is-active')));
-    moveTo(shown[Math.max(0, Math.min(shown.length - 1, active + direction))]);
-  };
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  track.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', rebuildDots);
-  rebuildDots();
 })();

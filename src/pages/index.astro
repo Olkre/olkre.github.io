@@ -5,6 +5,7 @@ import CopyEmail from "../components/CopyEmail";
 import GymAppLink from "../components/GymAppLink.astro";
 import WoodRoomLink from "../components/WoodRoomLink.astro";
 import PortfolioFooter from "../components/PortfolioFooter.astro";
+import ProjectNavigation from "../components/ProjectNavigation.astro";
 import headHtml from "../legacy/index.head.html?raw";
 import bodyHtml from "../legacy/index.body.html?raw";
 
@@ -22,4 +23,5 @@ const [archiveBody, afterFooter = ""] = bodyAfterLink.split("<!--PORTFOLIO_FOOTE
   <Fragment set:html={archiveBody} />
   <PortfolioFooter />
   <Fragment set:html={afterFooter} />
+  <ProjectNavigation />
 </BaseLayout>

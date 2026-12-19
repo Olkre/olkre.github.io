@@ -106,44 +106,83 @@
             </span>
           </div>
           </div>
-          <p
-            class="mt-6 text-[15px] leading-8 starting:translate-y-full starting:opacity-0 translate-y-0 opacity-100 transition-all duration-400 ease-out"
+          <div
+            class="portfolio-about mt-6 flex flex-col gap-3 text-[14px] leading-[1.55] starting:translate-y-full starting:opacity-0 translate-y-0 opacity-100 transition-all duration-400 ease-out"
           >
-            Design Engineer<br />
-            SWE Co-op @
-            <a
-              href="https://www.textron.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="bio-mark bio-mark--textron inline-flex items-center align-middle"
-              ><span class="bio-mark-media"
-                ><img
-                  src="/img/textron.svg"
-                  width="82"
-                  height="14"
-                  alt="Textron"
-                  class="bio-mark-logo inline-block relative -top-px"
-              /></span></a
-            ><br />
-            CS @
-            <a
-              href="https://www.jwu.edu"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="bio-mark bio-mark--jwu inline-flex items-center gap-1 align-middle"
-              ><span class="bio-mark-media"
-                ><img
-                  src="/img/jwu.svg"
-                  width="18"
-                  height="22"
-                  alt=""
-                  aria-hidden="true"
-                  class="bio-mark-logo inline-block relative -top-px" /></span
-              ><span class="bio-mark-label" data-text="JWU">JWU</span></a
-            >
-          </p>
+            <p>
+              Software designer &amp; engineer crafting thoughtful interfaces and interactive products.
+            </p>
+            <p>
+              Studying computer science at
+              <a
+                href="https://www.jwu.edu"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-tooltip="Johnson &amp; Wales University, Providence"
+                class="bio-mark bio-mark--jwu inline-flex items-center gap-1 align-middle"
+                ><span class="bio-mark-media"
+                  ><img
+                    src="/img/jwu.svg"
+                    width="15"
+                    height="18"
+                    alt=""
+                    aria-hidden="true"
+                    class="bio-mark-logo inline-block relative -top-px" /></span
+                ><span class="bio-mark-label" data-text="JWU">JWU</span></a
+              >
+              and currently a co-op at
+              <a
+                href="https://www.textron.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bio-mark bio-mark--textron inline-flex items-center align-middle"
+                ><span class="bio-mark-media"
+                  ><img
+                    src="/img/textron.svg"
+                    width="70"
+                    height="12"
+                    alt="Textron"
+                    class="bio-mark-logo inline-block relative -top-px"
+                /></span></a
+              >
+              working on agents, internal tools, and workflows.
+            </p>
+            <p>
+              Outside of work, I love longboarding and playing the cello.
+            </p>
+          </div>
           <div class="mt-6 starting:translate-y-full starting:opacity-0 translate-y-0 opacity-100 transition-all duration-600 ease-out">
             <!--COPY_EMAIL-->
+          </div>
+          <nav class="portfolio-project-nav" aria-label="Projects">
+            <span class="portfolio-project-nav-label">Projects</span>
+            <a href="#project-gym" data-nav-target="project-gym" class="is-active" aria-current="true">
+              <span class="portfolio-project-nav-dot" aria-hidden="true"></span>
+              <span class="portfolio-project-nav-name">Sasha's Gym App</span>
+            </a>
+            <a href="#project-woodroom" data-nav-target="project-woodroom">
+              <span class="portfolio-project-nav-dot" aria-hidden="true"></span>
+              <span class="portfolio-project-nav-name">Wood&amp;Room</span>
+            </a>
+            <a href="#project-archive" data-nav-target="project-archive">
+              <span class="portfolio-project-nav-dot" aria-hidden="true"></span>
+              <span class="portfolio-project-nav-name">Archive</span>
+            </a>
+          </nav>
+          <div class="feature-flag-row">
+            <button
+              type="button"
+              id="next-peek-toggle"
+              class="feature-flag-toggle"
+              role="switch"
+              aria-checked="true"
+              aria-label="Toggle bottom next-section peek"
+            >
+              <span class="feature-flag-label">Next peek</span>
+              <span class="feature-flag-switch" aria-hidden="true">
+                <span class="feature-flag-thumb"></span>
+              </span>
+            </button>
           </div>
           <div class="portfolio-foot mt-10 flex w-full items-center justify-between gap-4 lg:mt-auto">
           <a
@@ -239,7 +278,7 @@
         <div id="content" class="portfolio-main min-w-0 w-full">
       <!--GYM_APP_LINK-->
 
-      <section class="archive-section" aria-labelledby="archive-heading">
+      <section id="project-archive" data-project-section="archive" data-project-title="Archive" class="archive-section project-section" aria-labelledby="archive-heading">
         <header class="archive-header">
           <div class="archive-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
@@ -250,16 +289,8 @@
             <h2 id="archive-heading">Archive</h2>
             <p>Experiments, 3D explorations &amp; other projects</p>
           </div>
-          <div class="archive-navigation" aria-label="Archive navigation">
-            <button type="button" class="archive-arrow archive-arrow--prev" aria-label="Previous archive projects" disabled>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            </button>
-            <button type="button" class="archive-arrow archive-arrow--next" aria-label="Next archive projects">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            </button>
-          </div>
         </header>
-      <div class="archive-track" role="region" aria-label="Archive projects" tabindex="0">
+      <div class="archive-track" role="region" aria-label="Archive projects">
       <div
         class="columns-container w-full flex-col flex lg:flex-row gap-4 content-center"
       >
@@ -273,7 +304,7 @@
             <div
               class="case-header w-full pb-1 flex justify-between items-center p-3"
             >
-              <h4>Playbis 3D stories</h4>
+              <h4>Playbis 3D stories<span class="opacity-40">, 2024</span></h4>
               <div class="slide-pagination" aria-label="Playbis slide controls">
                 <button type="button" class="slide-pagination__arrow embla__button--prev" aria-label="Previous slide"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
                 <div class="slide-pagination__dots" data-pagination="embla" role="group" aria-label="Choose Playbis slide"></div>
@@ -387,7 +418,7 @@
               class="case-header w-full p-4 pb-1 flex justify-between"
               style="z-index: 100"
             >
-              <h4>Wood&Room Logo</h4>
+              <h4>Wood&Room Logo<span class="opacity-40">, 2023</span></h4>
               <span
                 class="hover-play-badge"
               >
@@ -449,7 +480,7 @@
             style="overflow: hidden"
           >
             <div class="case-header w-full p-4 pb-1 flex justify-between">
-              <h4>3D Benefit cards</h4>
+              <h4>3D Benefit cards<span class="opacity-40">, 2024</span></h4>
               <div class="slide-pagination" aria-label="benefit card slide controls">
                 <button type="button" class="slide-pagination__arrow custom-embla__button--prev" aria-label="Previous slide"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
                 <div class="slide-pagination__dots" data-pagination="custom-embla" role="group" aria-label="Choose benefit card slide"></div>
@@ -749,7 +780,7 @@
         class="case-card designathon-card p-2 pt-1 bg-white rounded-4xl mt-4 max-w-xl lg:max-w-full mx-auto"
       >
         <div class="case-header w-full p-4 pb-1 flex justify-between">
-          <h4>Designathon Entry</h4>
+          <h4>Designathon Entry<span class="opacity-40">, 2024</span></h4>
           
             <a
               target="_blank"
@@ -791,7 +822,7 @@
         <div class="cases-column mt-4 w-full lg:w-1/2 flex flex-col gap-5">
           <div id="case5" class="gap-2 flex flex-col video-hover-trigger">
             <div class="case-header w-full p-4 pb-1 flex justify-between">
-              <h4>3D folder animation</h4>
+              <h4>3D folder animation<span class="opacity-40">, 2024</span></h4>
 
              
               
@@ -864,7 +895,7 @@
 
           <div if="case5" class="gap-2 flex flex-col">
             <div class="case-header w-full p-4 pb-1 flex justify-between">
-              <h4>Workplace UI/UX</h4>
+              <h4>Workplace UI/UX<span class="opacity-40">, 2021</span></h4>
               
               
             <a
@@ -891,7 +922,7 @@
 
           <div if="case6" class="gap-2 flex flex-col">
             <div class="case-header w-full p-4 pb-1 flex justify-between">
-              <h4>AirPods Max App concept</h4>
+              <h4>AirPods Max App concept<span class="opacity-40">, 2021</span></h4>
               <a
                 class="case-link hidden"
                 href="https://dribbble.com/shots/14781247-AirPods-Max-Control-App"
@@ -927,7 +958,7 @@
             <div
               class="case-header w-full p-4 flex justify-between items-center"
             >
-              <h4>3D design illustrations</h4>
+              <h4>3D design illustrations<span class="opacity-40">, 2022</span></h4>
               <a
                 class="case-link hidden"
                 target="_blank"

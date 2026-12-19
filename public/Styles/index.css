@@ -425,7 +425,7 @@ html[data-theme="dark"] .contact-icon.is-success {
   color: #f3f3f3;
 }
 
-html[data-theme="dark"] .contact-icon svg path {
+html[data-theme="dark"] .contact-icon .t-icon[data-icon="a"] svg path {
   fill: currentColor;
 }
 

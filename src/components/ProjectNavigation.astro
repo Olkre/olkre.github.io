@@ -1,0 +1,530 @@
+---
+---
+
+<div class="sidebar-reflection" aria-hidden="true">
+  <div class="sidebar-reflection-stage"></div>
+</div>
+
+<div class="project-next-peek" data-peek-visible="false" aria-hidden="true">
+  <div class="project-next-peek-backdrop" aria-hidden="true">
+    <div class="project-next-peek-blur project-next-peek-blur--1"></div>
+    <div class="project-next-peek-blur project-next-peek-blur--2"></div>
+    <div class="project-next-peek-blur project-next-peek-blur--3"></div>
+    <div class="project-next-peek-blur project-next-peek-blur--4"></div>
+    <div class="project-next-peek-gradient"></div>
+  </div>
+  <button
+    type="button"
+    class="project-next-peek-trigger"
+    data-target=""
+    tabindex="-1"
+    aria-label="Jump to next project"
+  >
+    <div class="project-next-peek-stage"></div>
+    <span class="project-next-peek-cta" aria-hidden="true">View</span>
+  </button>
+</div>
+
+<script>
+  const PEEK_STORAGE_KEY = "olkre-next-peek";
+
+  function initProjectNavigation() {
+    const win = window as Window & { __projectNavCleanup?: () => void };
+    if (typeof win.__projectNavCleanup === "function") {
+      win.__projectNavCleanup();
+    }
+
+    const ac = new AbortController();
+    const { signal } = ac;
+    win.__projectNavCleanup = () => ac.abort();
+
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-project-section]"),
+    );
+    if (!sections.length) return;
+
+    const navLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".portfolio-project-nav a[data-nav-target]"),
+    );
+
+    const peekToggleBtn = document.getElementById("next-peek-toggle") as HTMLButtonElement | null;
+    const peekRoot = document.querySelector<HTMLElement>(".project-next-peek");
+    const peekTrigger = peekRoot?.querySelector<HTMLButtonElement>(".project-next-peek-trigger");
+    const peekStage = peekRoot?.querySelector<HTMLElement>(".project-next-peek-stage");
+
+    const contentEl = document.getElementById("content");
+    const sideEl = document.querySelector<HTMLElement>(".portfolio-side");
+    const reflectionStage = document.querySelector<HTMLElement>(".sidebar-reflection-stage");
+    const desktopMq = window.matchMedia("(min-width: 1024px)");
+
+    let reflectionRoot: HTMLElement | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let peekEnabled = true;
+    let currentPeekSectionId = "";
+    const peekClones = new Map<string, HTMLElement>();
+
+    const prefersReducedMotion = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const sanitizeClone = (source: HTMLElement, targetW = 160): HTMLElement => {
+      const clone = source.cloneNode(true) as HTMLElement;
+      clone.removeAttribute("id");
+      clone.setAttribute("aria-hidden", "true");
+      clone.setAttribute("inert", "");
+
+      clone
+        .querySelectorAll("script, style, iframe, .sidebar-reflection, .project-up-next, .project-next-peek")
+        .forEach((el) => el.remove());
+
+      const origVideos = Array.from(source.querySelectorAll<HTMLVideoElement>("video"));
+      const clonedVideos = Array.from(clone.querySelectorAll<HTMLVideoElement>("video"));
+
+      clonedVideos.forEach((clonedVideo, index) => {
+        const origVideo = origVideos[index];
+        const poster = origVideo?.getAttribute("poster");
+        const styleAttr = clonedVideo.getAttribute("style") || "";
+        const className = clonedVideo.className;
+
+        if (poster) {
+          const img = document.createElement("img");
+          img.src = poster;
+          img.className = className;
+          if (styleAttr) img.setAttribute("style", styleAttr);
+          img.alt = "";
+          img.setAttribute("aria-hidden", "true");
+          clonedVideo.replaceWith(img);
+          return;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.className = className;
+        if (styleAttr) canvas.setAttribute("style", styleAttr);
+        canvas.setAttribute("aria-hidden", "true");
+        clonedVideo.replaceWith(canvas);
+
+        if (!origVideo) return;
+
+        let captured = false;
+        const captureFrame = () => {
+          if (captured || signal.aborted) return;
+          if (origVideo.readyState < 2 || !origVideo.videoWidth || !origVideo.videoHeight) return;
+          const targetH = Math.max(
+            1,
+            Math.round((origVideo.videoHeight / origVideo.videoWidth) * targetW),
+          );
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+          try {
+            ctx.drawImage(origVideo, 0, 0, targetW, targetH);
+            captured = true;
+          } catch {
+            // Ignore cross-origin or decode failures.
+          }
+        };
+
+        captureFrame();
+        if (!captured) {
+          origVideo.addEventListener("loadeddata", captureFrame, { once: true, signal });
+          origVideo.addEventListener("playing", captureFrame, { once: true, signal });
+        }
+      });
+
+      clone.querySelectorAll<HTMLElement>("*").forEach((el) => {
+        el.removeAttribute("id");
+        el.removeAttribute("name");
+        el.removeAttribute("for");
+        el.removeAttribute("aria-controls");
+        el.removeAttribute("aria-labelledby");
+        el.setAttribute("tabindex", "-1");
+      });
+
+      return clone;
+    };
+
+    const syncReflectionLayout = () => {
+      if (!contentEl || !reflectionStage || !reflectionRoot || !desktopMq.matches) return;
+      reflectionStage.style.width = `${contentEl.offsetWidth}px`;
+      const top = contentEl.getBoundingClientRect().top;
+      reflectionStage.style.transform = `translate3d(0, ${top}px, 0) scaleX(-1)`;
+    };
+
+    const destroyReflection = () => {
+      if (reflectionStage) {
+        reflectionStage.innerHTML = "";
+        reflectionStage.style.transform = "";
+      }
+      reflectionRoot = null;
+    };
+
+    const buildReflection = () => {
+      if (!contentEl || !reflectionStage) return;
+      if (!desktopMq.matches) {
+        destroyReflection();
+        return;
+      }
+
+      const clone = sanitizeClone(contentEl, 160);
+      reflectionStage.innerHTML = "";
+      reflectionStage.appendChild(clone);
+      reflectionRoot = clone;
+      syncReflectionLayout();
+    };
+
+    const buildPeekClones = () => {
+      peekClones.clear();
+      for (let i = 1; i < sections.length; i += 1) {
+        const sec = sections[i];
+        const clone = sanitizeClone(sec, 240);
+        clone.classList.add("project-next-peek-clone");
+        // Strip section-level spacing/borders so the header aligns at y=0 inside the peek stage.
+        clone.style.marginTop = "0";
+        clone.style.marginBottom = "0";
+        clone.style.paddingTop = "0";
+        clone.style.borderTop = "none";
+        clone.style.opacity = "";
+        clone.style.filter = "";
+        clone.style.transform = "";
+        peekClones.set(sec.id, clone);
+      }
+      currentPeekSectionId = "";
+    };
+
+    const syncPeekBounds = () => {
+      if (!peekRoot || !contentEl) return;
+      const rect = contentEl.getBoundingClientRect();
+      const bleedLeft = desktopMq.matches && sideEl
+        ? Math.max(0, rect.left - sideEl.getBoundingClientRect().right)
+        : Math.max(0, rect.left);
+      const bleedRight = Math.max(0, window.innerWidth - rect.right);
+      peekRoot.style.left = `${rect.left}px`;
+      peekRoot.style.width = `${rect.width}px`;
+      peekRoot.style.setProperty("--peek-bleed-left", `${bleedLeft}px`);
+      peekRoot.style.setProperty("--peek-bleed-right", `${bleedRight}px`);
+    };
+
+    const clearSectionOverrides = () => {
+      sections.forEach((sec) => {
+        sec.style.opacity = "";
+        sec.style.filter = "";
+        sec.style.transform = "";
+      });
+    };
+
+    const topEdgeCards = contentEl
+      ? Array.from(
+          contentEl.querySelectorAll<HTMLElement>(
+            "[data-project-section] > :first-child, .gym-wrcards > .gym-card-hit-area, .wr-wrcards > .wr-grid-item, .archive-track .cases-column > div, .archive-track .cases-column > section, .archive-track > .designathon-card",
+          ),
+        )
+      : [];
+
+    const getDocumentOffset = (el: HTMLElement): { top: number; left: number } => {
+      let top = 0;
+      let left = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        top += node.offsetTop;
+        left += node.offsetLeft;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return { top, left };
+    };
+
+    const clearTopEdgeCards = () => {
+      topEdgeCards.forEach((card) => {
+        if (card.style.transform) card.style.transform = "";
+        if (card.style.transformOrigin) card.style.transformOrigin = "";
+      });
+    };
+
+    const updateTopEdgeCards = (reduceMotion: boolean) => {
+      if (!topEdgeCards.length) return;
+      if (reduceMotion) {
+        clearTopEdgeCards();
+        return;
+      }
+
+      const scrollY = window.scrollY;
+      const topStartY = 24;
+      const bottomEndY = window.innerHeight - 16;
+
+      for (let i = 0; i < topEdgeCards.length; i += 1) {
+        const card = topEdgeCards[i];
+        const height = card.offsetHeight;
+        if (!height) continue;
+
+        const top = getDocumentOffset(card).top - scrollY;
+        const bottom = top + height;
+
+        if (top < topStartY) {
+          const exitDistance = Math.max(height, 180);
+          const raw = Math.min(1, Math.max(0, (topStartY - top) / exitDistance));
+          const eased = Math.pow(raw, 1.15);
+          const scale = 1 - eased * 0.06;
+          const rotateX = eased * 10;
+          card.style.transformOrigin = "center 25%";
+          card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        } else if (bottom > bottomEndY) {
+          const enterDistance = Math.max(height, 180);
+          const raw = Math.min(1, Math.max(0, (bottom - bottomEndY) / enterDistance));
+          const eased = Math.pow(raw, 1.15);
+          const scale = 1 - eased * 0.06;
+          const rotateX = -eased * 10;
+          card.style.transformOrigin = "center 75%";
+          card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        } else {
+          if (card.style.transform) card.style.transform = "";
+          if (card.style.transformOrigin) card.style.transformOrigin = "";
+        }
+      }
+    };
+
+    const setPeekVisibility = (visible: boolean, targetSection?: HTMLElement) => {
+      if (!peekRoot || !peekTrigger || !peekStage) return;
+      if (!visible || !targetSection) {
+        peekRoot.dataset.peekVisible = "false";
+        peekRoot.setAttribute("aria-hidden", "true");
+        peekTrigger.setAttribute("tabindex", "-1");
+        return;
+      }
+
+      if (currentPeekSectionId !== targetSection.id) {
+        const clone = peekClones.get(targetSection.id);
+        peekStage.innerHTML = "";
+        if (clone) peekStage.appendChild(clone);
+        currentPeekSectionId = targetSection.id;
+        const title = targetSection.dataset.projectTitle || "next project";
+        peekTrigger.dataset.target = targetSection.id;
+        peekTrigger.setAttribute("aria-label", `Jump to ${title}`);
+      }
+
+      peekRoot.dataset.peekVisible = "true";
+      peekRoot.setAttribute("aria-hidden", "false");
+      peekTrigger.removeAttribute("tabindex");
+    };
+
+    const readInitialPeekFlag = (): boolean => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("nextPeek")) {
+        return params.get("nextPeek") !== "0" && params.get("nextPeek") !== "false";
+      }
+      try {
+        const saved = localStorage.getItem(PEEK_STORAGE_KEY);
+        if (saved === "off") return false;
+        if (saved === "on") return true;
+      } catch {
+        // Ignore storage errors.
+      }
+      return true;
+    };
+
+    const applyPeekFlag = (enabled: boolean, persist = true) => {
+      peekEnabled = enabled;
+      document.documentElement.dataset.nextPeek = enabled ? "on" : "off";
+      if (peekToggleBtn) {
+        peekToggleBtn.setAttribute("aria-checked", String(enabled));
+        peekToggleBtn.classList.toggle("is-on", enabled);
+      }
+      if (persist) {
+        try {
+          localStorage.setItem(PEEK_STORAGE_KEY, enabled ? "on" : "off");
+        } catch {
+          // Ignore storage errors.
+        }
+      }
+      if (!enabled) {
+        setPeekVisibility(false);
+        clearSectionOverrides();
+      } else {
+        if (!peekClones.size) buildPeekClones();
+        syncPeekBounds();
+      }
+      scheduleUpdate();
+    };
+
+    peekToggleBtn?.addEventListener(
+      "click",
+      () => {
+        applyPeekFlag(!peekEnabled);
+      },
+      { signal },
+    );
+
+    const getLeftContentMargin = (): number => {
+      if (!contentEl) return 16;
+      const contentLeft = contentEl.getBoundingClientRect().left;
+      if (desktopMq.matches && sideEl) {
+        return Math.max(0, contentLeft - sideEl.getBoundingClientRect().right);
+      }
+      return Math.max(16, contentLeft);
+    };
+
+    const jumpToSection = (sectionId: string) => {
+      const behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
+      if (sectionId === "top") {
+        window.scrollTo({ top: 0, behavior });
+        return;
+      }
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      const header = (target.firstElementChild as HTMLElement) || target;
+      const topMargin = getLeftContentMargin();
+      const targetY = Math.max(0, Math.round(getDocumentOffset(header).top - topMargin));
+      window.scrollTo({ top: targetY, behavior });
+    };
+
+    navLinks.forEach((link) => {
+      link.addEventListener(
+        "click",
+        (event) => {
+          const targetId = link.dataset.navTarget;
+          if (!targetId) return;
+          event.preventDefault();
+          jumpToSection(targetId);
+        },
+        { signal },
+      );
+    });
+
+
+    peekTrigger?.addEventListener(
+      "click",
+      () => {
+        const targetId = peekTrigger.dataset.target;
+        if (targetId) jumpToSection(targetId);
+      },
+      { signal },
+    );
+
+    let rafId = 0;
+    const updateActive = () => {
+      rafId = 0;
+      syncReflectionLayout();
+      if (peekEnabled) syncPeekBounds();
+
+      const anchorY = Math.min(window.innerHeight * 0.34, 280);
+      let activeIndex = 0;
+
+      for (let i = 0; i < sections.length; i += 1) {
+        const rect = sections[i].getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          activeIndex = i;
+        }
+      }
+
+      const nearBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 48;
+      if (nearBottom) {
+        activeIndex = sections.length - 1;
+      }
+
+      const activeId = sections[activeIndex].id;
+      navLinks.forEach((link) => {
+        const isCurrent = link.dataset.navTarget === activeId;
+        link.classList.toggle("is-active", isCurrent);
+        if (isCurrent) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+
+      const reduceMotion = prefersReducedMotion();
+      updateTopEdgeCards(reduceMotion);
+
+      const nextSection = sections[activeIndex + 1];
+
+
+      if (!peekEnabled) {
+        setPeekVisibility(false);
+        return;
+      }
+
+      const peekContentHeight = peekRoot
+        ? parseFloat(getComputedStyle(peekRoot).getPropertyValue("--peek-content")) || 86
+        : 86;
+      const peekHeaderY = window.innerHeight - peekContentHeight;
+      const overrideStartY = Math.min(window.innerHeight * 0.24, 210);
+
+      // Keep the outgoing section sharp until the next section has actually taken over the upper viewport.
+      sections.forEach((sec, idx) => {
+        const successor = sections[idx + 1];
+        if (!successor || reduceMotion) {
+          sec.style.opacity = "";
+          sec.style.filter = "";
+          sec.style.transform = "";
+          return;
+        }
+        const succHeader = (successor.firstElementChild as HTMLElement) || successor;
+        const succTop = succHeader.getBoundingClientRect().top;
+        if (succTop < overrideStartY && succTop > -120) {
+          const progress = Math.max(0, Math.min(1, (overrideStartY - succTop) / (overrideStartY + 120)));
+          sec.style.opacity = String(1 - progress * 0.45);
+          sec.style.filter = `blur(${(progress * 3.5).toFixed(2)}px)`;
+          sec.style.transform = `scale(${(1 - progress * 0.012).toFixed(4)})`;
+        } else if (succTop <= -120) {
+          sec.style.opacity = "0.55";
+          sec.style.filter = "blur(3.5px)";
+          sec.style.transform = "scale(0.988)";
+        } else {
+          sec.style.opacity = "";
+          sec.style.filter = "";
+          sec.style.transform = "";
+        }
+      });
+
+      if (!nextSection) {
+        setPeekVisibility(false);
+        return;
+      }
+
+      const nextHeader = (nextSection.firstElementChild as HTMLElement) || nextSection;
+      const nextHeaderTop = nextHeader.getBoundingClientRect().top;
+
+      // Show the pinned peek only while the real next section's header is still below peekHeaderY.
+      // The exact frame it reaches peekHeaderY, unpin instantaneously so the real section moves up with zero duplication.
+      if (nextHeaderTop > peekHeaderY) {
+        setPeekVisibility(true, nextSection);
+      } else {
+        setPeekVisibility(false);
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActive);
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true, signal });
+    window.addEventListener("resize", scheduleUpdate, { passive: true, signal });
+    desktopMq.addEventListener("change", buildReflection, { signal });
+
+    if (contentEl && "ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver(scheduleUpdate);
+      resizeObserver.observe(contentEl);
+    }
+
+    const initFrame = window.requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      buildReflection();
+      buildPeekClones();
+      applyPeekFlag(readInitialPeekFlag(), false);
+      updateActive();
+    });
+
+    signal.addEventListener("abort", () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(initFrame);
+      resizeObserver?.disconnect();
+      destroyReflection();
+      clearSectionOverrides();
+      clearTopEdgeCards();
+      peekClones.clear();
+    });
+
+    applyPeekFlag(readInitialPeekFlag(), false);
+  }
+
+  initProjectNavigation();
+  document.addEventListener("astro:page-load", initProjectNavigation);
+</script>
