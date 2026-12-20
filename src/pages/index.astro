@@ -7,23 +7,80 @@ import WoodRoomLink from "../components/WoodRoomLink.astro";
 import PortfolioFooter from "../components/PortfolioFooter.astro";
 import ProjectNavigation from "../components/ProjectNavigation.astro";
 import BioInteractions from "../components/BioInteractions.astro";
+import BlurDialKit from "../components/BlurDialKit";
 import headHtml from "../legacy/index.head.html?raw";
 import bodyHtml from "../legacy/index.body.html?raw";
 
 const [beforeEmail, afterEmail = ""] = bodyHtml.split("<!--COPY_EMAIL-->");
 const [bodyBeforeLink, bodyAfterLink = ""] = afterEmail.split("<!--GYM_APP_LINK-->");
 const [archiveBody, afterFooter = ""] = bodyAfterLink.split("<!--PORTFOLIO_FOOTER-->");
+const [archiveSectionStart, archiveRest = ""] = archiveBody.split("<!--ARCHIVE_HEADER_START-->");
+const [archiveHeaderHtml, archiveSectionEnd = ""] = archiveRest.split("<!--ARCHIVE_HEADER_END-->");
+const archiveSectionHtml = `${archiveSectionStart}${archiveSectionEnd}`;
 ---
 
 <BaseLayout title="OlKre Portfolio" bodyClass="portfolio-body overflow-x-clip" headHtml={headHtml}>
   <Fragment set:html={beforeEmail} />
   <CopyEmail client:load />
   <Fragment set:html={bodyBeforeLink} />
-  <GymAppLink />
-  <WoodRoomLink />
-  <Fragment set:html={archiveBody} />
+  <div class="project-peek-track" data-peek-track-for="project-woodroom">
+    <GymAppLink />
+    <div class="project-header-anchor" data-anchor-for="project-woodroom"></div>
+    <div
+      class="project-sticky-header"
+      data-sticky-for="project-woodroom"
+      data-stuck="false"
+      data-peek-hidden="false"
+    >
+      <div class="project-sticky-backdrop" aria-hidden="true">
+        <div class="project-next-peek-blur project-next-peek-blur--2"></div>
+        <div class="project-next-peek-blur project-next-peek-blur--4"></div>
+        <div class="project-next-peek-gradient"></div>
+      </div>
+      <div class="project-sticky-inner">
+        <WoodRoomLink part="header" />
+        <button
+          type="button"
+          class="project-sticky-hit"
+          data-target="project-woodroom"
+          aria-label="Jump to Wood&Room"
+        >
+          <span class="project-next-peek-cta" aria-hidden="true">View</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="project-peek-track" data-peek-track-for="project-archive">
+    <WoodRoomLink part="body" />
+    <div class="project-header-anchor" data-anchor-for="project-archive"></div>
+    <div
+      class="project-sticky-header"
+      data-sticky-for="project-archive"
+      data-stuck="false"
+      data-peek-hidden="false"
+    >
+      <div class="project-sticky-backdrop" aria-hidden="true">
+        <div class="project-next-peek-blur project-next-peek-blur--2"></div>
+        <div class="project-next-peek-blur project-next-peek-blur--4"></div>
+        <div class="project-next-peek-gradient"></div>
+      </div>
+      <div class="project-sticky-inner">
+        <Fragment set:html={archiveHeaderHtml} />
+        <button
+          type="button"
+          class="project-sticky-hit"
+          data-target="project-archive"
+          aria-label="Jump to Archive"
+        >
+          <span class="project-next-peek-cta" aria-hidden="true">View</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <Fragment set:html={archiveSectionHtml} />
   <PortfolioFooter />
   <Fragment set:html={afterFooter} />
   <ProjectNavigation />
   <BioInteractions />
+  <BlurDialKit client:only="react" />
 </BaseLayout>

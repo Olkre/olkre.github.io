@@ -14,6 +14,14 @@ import WrBenefitCards from "./WrBenefitCards";
 
 const SHOW_BENEFIT_CARDS = false;
 
+interface Props {
+  part?: "all" | "header" | "body";
+}
+
+const { part = "all" } = Astro.props;
+const showHeader = part === "all" || part === "header";
+const showBody = part === "all" || part === "body";
+
 const HOME_CARD = {
   id: "home",
   src: screenHome,
@@ -48,7 +56,7 @@ const LOWER_SCREEN_CARDS = [
 ] as const;
 ---
 
-<section id="project-woodroom" data-project-section="woodroom" data-project-title="Wood&Room" class="wr-app project-section flex w-full flex-col gap-3.5" aria-label="Wood&Room">
+{part === "header" && (
   <div class="wr-header flex w-full flex-wrap items-center gap-x-3 gap-y-2.5 sm:gap-x-4">
     <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
       <span
@@ -77,6 +85,40 @@ const LOWER_SCREEN_CARDS = [
       </span>
     </div>
   </div>
+)}
+
+{showBody && (
+<section id="project-woodroom" data-project-section="woodroom" data-project-title="Wood&Room" class="wr-app project-section flex w-full flex-col gap-3.5" aria-label="Wood&Room">
+  {showHeader && (
+  <div class="wr-header flex w-full flex-wrap items-center gap-x-3 gap-y-2.5 sm:gap-x-4">
+    <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+      <span
+        class="wr-icon wr-squircle relative size-[44px] shrink-0 overflow-hidden bg-white"
+      >
+        <img
+          src={logoIcon}
+          width="128"
+          height="128"
+          alt=""
+          class="wr-icon-mark absolute inset-[9px] size-[26px] transition-[filter,transform] duration-300 ease-out"
+          decoding="async"
+        />
+      </span>
+      <span class="flex min-w-0 flex-col justify-center gap-1.5">
+        <span
+          class="truncate text-[16px] font-medium leading-none tracking-[-0.3px] text-black"
+        >
+          Wood&Room<span class="opacity-40">, 2023</span>
+        </span>
+        <span
+          class="truncate text-[12px] font-normal leading-none text-black opacity-60"
+        >
+          Brand, web &amp; 3D design for kids furniture
+        </span>
+      </span>
+    </div>
+  </div>
+  )}
 
   <div class="wr-wrcards-wrap">
     <div
@@ -216,6 +258,7 @@ const LOWER_SCREEN_CARDS = [
     </div>
   </div>
 </section>
+)}
 
 <style>
   :global(html) {

@@ -64,6 +64,7 @@
       morph.update(JWU_SHORT);
 
       let active = false;
+      let lastPointerType = "mouse";
       const setExpanded = (expanded: boolean) => {
         if (active === expanded) return;
         active = expanded;
@@ -73,12 +74,31 @@
         morph?.update(expanded ? JWU_FULL : JWU_SHORT);
       };
 
-      jwuLink.addEventListener("pointerenter", () => setExpanded(true), { signal });
-      jwuLink.addEventListener("pointerleave", () => {
-        if (document.activeElement !== jwuLink) setExpanded(false);
+      jwuLink.addEventListener("pointerdown", (event) => {
+        lastPointerType = event.pointerType || "mouse";
       }, { signal });
-      jwuLink.addEventListener("focus", () => setExpanded(true), { signal });
+      jwuLink.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") setExpanded(true);
+      }, { signal });
+      jwuLink.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "mouse" && document.activeElement !== jwuLink) {
+          setExpanded(false);
+        }
+      }, { signal });
+      jwuLink.addEventListener("click", (event) => {
+        if (lastPointerType !== "mouse" && !active) {
+          event.preventDefault();
+          setExpanded(true);
+        }
+      }, { signal });
+      jwuLink.addEventListener("focus", () => {
+        if (jwuLink.matches(":focus-visible")) setExpanded(true);
+      }, { signal });
       jwuLink.addEventListener("blur", () => setExpanded(false), { signal });
+      document.addEventListener("pointerdown", (event) => {
+        if (!active) return;
+        if (!jwuLink.contains(event.target as Node)) setExpanded(false);
+      }, { signal });
     }
 
     const longboardEl = document.querySelector<HTMLElement>(".bio-longboard");
@@ -96,7 +116,10 @@
         }, 1600);
       };
 
-      longboardEl.addEventListener("pointerenter", triggerLongboard, { signal });
+      longboardEl.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") triggerLongboard();
+      }, { signal });
+      longboardEl.addEventListener("click", triggerLongboard, { signal });
       longboardEl.addEventListener("focus", triggerLongboard, { signal });
     }
 

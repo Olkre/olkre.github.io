@@ -1,7 +1,10 @@
 
     <div class="portfolio-page mx-auto w-full max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-3 lg:pt-3 xl:px-3.5">
       <div class="portfolio-layout flex flex-col gap-12 lg:grid lg:items-start">
-        <aside class="portfolio-side flex w-full flex-col items-start lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)]">
+        <aside class="portfolio-side flex w-full flex-col items-start">
+          <div class="sidebar-reflection" aria-hidden="true">
+            <canvas class="sidebar-reflection-canvas"></canvas>
+          </div>
           <div id="logo">
         <svg
           width="56"
@@ -343,7 +346,7 @@
       <!--GYM_APP_LINK-->
 
       <section id="project-archive" data-project-section="archive" data-project-title="Archive" class="archive-section project-section" aria-labelledby="archive-heading">
-        <header class="archive-header">
+        <!--ARCHIVE_HEADER_START--><header class="archive-header">
           <div class="archive-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
               <path d="M4.5 3.5A2.5 2.5 0 0 0 2 6v1.5A1.5 1.5 0 0 0 3.5 9h17A1.5 1.5 0 0 0 22 7.5V6a2.5 2.5 0 0 0-2.5-2.5h-15ZM4 10v7.5A3.5 3.5 0 0 0 7.5 21h9a3.5 3.5 0 0 0 3.5-3.5V10H4Zm5.5 2.5h5a.9.9 0 0 1 0 1.8h-5a.9.9 0 0 1 0-1.8Z" fill-rule="evenodd" clip-rule="evenodd"></path>
@@ -353,7 +356,7 @@
             <h2 id="archive-heading">Archive</h2>
             <p>Experiments, 3D explorations &amp; other projects</p>
           </div>
-        </header>
+        </header><!--ARCHIVE_HEADER_END-->
       <div class="archive-track" role="region" aria-label="Archive projects">
       <div
         class="columns-container w-full flex-col flex lg:flex-row gap-4 content-center"
