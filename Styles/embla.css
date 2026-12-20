@@ -132,8 +132,7 @@
 }
 
 .playbis-phone .playbis-ios-fallback { display: none; object-fit: cover; }
-.playbis-phone.is-ios video { display: none; }
-.playbis-phone.is-ios .playbis-ios-fallback { display: block; }
+.playbis-phone .playbis-ios-fallback[src] { display: block; }
 
 .playbis-phone .embla__dots {
   display: flex;

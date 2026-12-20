@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Uncut Sans";
+  src: url("/Styles/uncut-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 body {
   font-family: "Uncut Sans", sans-serif;
 }
