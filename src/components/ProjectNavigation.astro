@@ -73,8 +73,10 @@
     const prefersReducedMotion = () =>
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const REFLECTION_SCALE = 0.1;
-    const REFLECTION_BLEED = 16;
+    const REFLECTION_W = 8;
+    const REFLECTION_SCALE_Y = 1 / 40;
+    const REFLECTION_BLEED_Y = 8;
+    const REFLECTION_SAMPLE_SOURCE_W = 280;
     let bakedCanvas: HTMLCanvasElement | null = null;
     let bakedBg = "#eee";
     let lastFilterKey = "";
@@ -90,30 +92,101 @@
       const rootStyle = getComputedStyle(root);
       const bodyBg = getComputedStyle(document.body).getPropertyValue("--portfolio-bg").trim();
       const bg = bodyBg || (isDark ? "#171717" : "#eee");
-      const defaultSaturate = isDark ? 2.3 : 2.8;
-      const blurPx = isDial
-        ? parseFloat(rootStyle.getPropertyValue("--sidebar-blur")) || 34
-        : 34;
+      const defaultSaturate = isDark ? 1.85 : 2.1;
       const saturateVal = isDial
         ? parseFloat(rootStyle.getPropertyValue("--sidebar-saturate")) || defaultSaturate
         : defaultSaturate;
-      const contrastVal = isDark ? 1.14 : 1.1;
-      const brightnessVal = isDark ? 0.92 : 1.12;
-      const key = `${bg}|${blurPx}|${saturateVal}|${contrastVal}|${brightnessVal}`;
-      return { bg, blurPx, saturateVal, contrastVal, brightnessVal, key };
+      const brightnessVal = isDark ? 0.96 : 1.06;
+      const key = `${bg}|${saturateVal}|${brightnessVal}`;
+      return { bg, saturateVal, brightnessVal, key };
+    };
+
+    const smoothReflectionPixels = (
+      data: Uint8ClampedArray,
+      w: number,
+      h: number,
+      saturate: number,
+      brightness: number,
+    ) => {
+      const tmp = new Uint8ClampedArray(data.length);
+
+      const blurPass = (rx: number, ry: number) => {
+        // Horizontal pass: data -> tmp
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            let r = 0;
+            let g = 0;
+            let b = 0;
+            let count = 0;
+            const x0 = Math.max(0, x - rx);
+            const x1 = Math.min(w - 1, x + rx);
+            for (let sx = x0; sx <= x1; sx += 1) {
+              const idx = (y * w + sx) * 4;
+              r += data[idx];
+              g += data[idx + 1];
+              b += data[idx + 2];
+              count += 1;
+            }
+            const outIdx = (y * w + x) * 4;
+            tmp[outIdx] = r / count;
+            tmp[outIdx + 1] = g / count;
+            tmp[outIdx + 2] = b / count;
+            tmp[outIdx + 3] = 255;
+          }
+        }
+        // Vertical pass: tmp -> data
+        for (let x = 0; x < w; x += 1) {
+          for (let y = 0; y < h; y += 1) {
+            let r = 0;
+            let g = 0;
+            let b = 0;
+            let count = 0;
+            const y0 = Math.max(0, y - ry);
+            const y1 = Math.min(h - 1, y + ry);
+            for (let sy = y0; sy <= y1; sy += 1) {
+              const idx = (sy * w + x) * 4;
+              r += tmp[idx];
+              g += tmp[idx + 1];
+              b += tmp[idx + 2];
+              count += 1;
+            }
+            const outIdx = (y * w + x) * 4;
+            data[outIdx] = r / count;
+            data[outIdx + 1] = g / count;
+            data[outIdx + 2] = b / count;
+            data[outIdx + 3] = 255;
+          }
+        }
+      };
+
+      // Three tiny box passes approximate a smooth Gaussian glow across all browsers (incl. Safari).
+      blurPass(2, 3);
+      blurPass(2, 3);
+      blurPass(1, 2);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        data[i] = Math.max(0, Math.min(255, Math.round((luma + (r - luma) * saturate) * brightness)));
+        data[i + 1] = Math.max(0, Math.min(255, Math.round((luma + (g - luma) * saturate) * brightness)));
+        data[i + 2] = Math.max(0, Math.min(255, Math.round((luma + (b - luma) * saturate) * brightness)));
+      }
     };
 
     const syncReflectionPosition = (scrollY: number) => {
       if (!reflectionCanvas || !bakedCanvas || !desktopMq.matches) return;
       const targetW = bakedCanvas.width;
-      const targetH = Math.max(1, Math.ceil(window.innerHeight * REFLECTION_SCALE));
+      const targetH = Math.max(1, Math.ceil(window.innerHeight * REFLECTION_SCALE_Y));
       if (reflectionCanvas.width !== targetW || reflectionCanvas.height !== targetH) {
         reflectionCanvas.width = targetW;
         reflectionCanvas.height = targetH;
       }
       const ctx = reflectionCanvas.getContext("2d", { alpha: false });
       if (!ctx) return;
-      const destY = Math.round((contentDocTop - scrollY) * REFLECTION_SCALE) - REFLECTION_BLEED;
+      ctx.imageSmoothingEnabled = true;
+      const destY = (contentDocTop - scrollY) * REFLECTION_SCALE_Y - REFLECTION_BLEED_Y;
       ctx.fillStyle = bakedBg;
       ctx.fillRect(0, 0, targetW, targetH);
       ctx.drawImage(bakedCanvas, 0, destY);
@@ -140,34 +213,35 @@
         return;
       }
 
-      const sideW = Math.round(sideEl.getBoundingClientRect().width);
       const contentH = contentEl.offsetHeight;
-      if (sideW <= 0 || contentH <= 0) return;
+      if (contentH <= 0) return;
 
       const params = getReflectionParams();
       bakedBg = params.bg;
       lastFilterKey = params.key;
 
-      const rawW = Math.max(1, Math.ceil(sideW * REFLECTION_SCALE));
-      const rawH = Math.max(1, Math.ceil(contentH * REFLECTION_SCALE));
+      const rawW = REFLECTION_W;
+      const rawH = Math.max(1, Math.ceil(contentH * REFLECTION_SCALE_Y));
+      const outH = rawH + REFLECTION_BLEED_Y * 2;
+      const scaleX = rawW / REFLECTION_SAMPLE_SOURCE_W;
 
-      const rawCanvas = document.createElement("canvas");
-      rawCanvas.width = rawW;
-      rawCanvas.height = rawH;
-      const rawCtx = rawCanvas.getContext("2d", { alpha: false });
-      if (!rawCtx) return;
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = rawW;
+      outCanvas.height = outH;
+      const outCtx = outCanvas.getContext("2d", { alpha: false, willReadFrequently: true });
+      if (!outCtx) return;
 
-      rawCtx.fillStyle = params.bg;
-      rawCtx.fillRect(0, 0, rawW, rawH);
+      outCtx.imageSmoothingEnabled = true;
+      outCtx.fillStyle = params.bg;
+      outCtx.fillRect(0, 0, rawW, outH);
 
       const contentRect = contentEl.getBoundingClientRect();
-      const maxSourceX = sideW + 48;
 
-      rawCtx.save();
-      rawCtx.translate(rawW, 0);
-      rawCtx.scale(-REFLECTION_SCALE, REFLECTION_SCALE);
+      outCtx.save();
+      outCtx.translate(rawW, REFLECTION_BLEED_Y);
+      outCtx.scale(-scaleX, REFLECTION_SCALE_Y);
 
-      // Draw card surface fills first so light/tinted cards contribute ambient tone.
+      // Sample card surfaces along the left edge of #content.
       contentEl
         .querySelectorAll<HTMLElement>(
           ".archive-preview, .bcard, .gym-wrcards > .gym-card-hit-area > div, .wr-wrcards > .wr-grid-item > div",
@@ -176,24 +250,24 @@
           const r = card.getBoundingClientRect();
           if (r.width <= 0 || r.height <= 0) return;
           const x = r.left - contentRect.left;
-          if (x > maxSourceX) return;
+          if (x > REFLECTION_SAMPLE_SOURCE_W) return;
           const bg = getComputedStyle(card).backgroundColor;
           if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") return;
-          rawCtx.fillStyle = bg;
-          rawCtx.fillRect(x, r.top - contentRect.top, r.width, r.height);
+          outCtx.fillStyle = bg;
+          outCtx.fillRect(x, r.top - contentRect.top, r.width, r.height);
         });
 
-      // Draw visible images and decoded video frames.
+      // Sample visible images and decoded video frames along the left edge of #content.
       contentEl.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video").forEach((media) => {
         const r = media.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) return;
         const x = r.left - contentRect.left;
-        if (x > maxSourceX) return;
+        if (x > REFLECTION_SAMPLE_SOURCE_W) return;
         const y = r.top - contentRect.top;
         if (media instanceof HTMLImageElement) {
           if (media.complete && media.naturalWidth > 0) {
             try {
-              rawCtx.drawImage(media, x, y, r.width, r.height);
+              outCtx.drawImage(media, x, y, r.width, r.height);
             } catch {
               // Ignore tainted or broken images.
             }
@@ -203,7 +277,7 @@
         } else if (media instanceof HTMLVideoElement) {
           if (media.readyState >= 2 && media.videoWidth > 0) {
             try {
-              rawCtx.drawImage(media, x, y, r.width, r.height);
+              outCtx.drawImage(media, x, y, r.width, r.height);
             } catch {
               // Ignore decode failures.
             }
@@ -213,19 +287,15 @@
         }
       });
 
-      rawCtx.restore();
+      outCtx.restore();
 
-      const outCanvas = document.createElement("canvas");
-      outCanvas.width = rawW;
-      outCanvas.height = rawH + REFLECTION_BLEED * 2;
-      const outCtx = outCanvas.getContext("2d", { alpha: false });
-      if (!outCtx) return;
-
-      outCtx.fillStyle = params.bg;
-      outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-      outCtx.filter = `saturate(${params.saturateVal}) contrast(${params.contrastVal}) brightness(${params.brightnessVal}) blur(${(params.blurPx * REFLECTION_SCALE).toFixed(2)}px)`;
-      outCtx.drawImage(rawCanvas, 0, REFLECTION_BLEED);
-      outCtx.filter = "none";
+      try {
+        const imgData = outCtx.getImageData(0, 0, rawW, outH);
+        smoothReflectionPixels(imgData.data, rawW, outH, params.saturateVal, params.brightnessVal);
+        outCtx.putImageData(imgData, 0, 0);
+      } catch {
+        // Fallback if canvas is tainted.
+      }
 
       bakedCanvas = outCanvas;
       syncReflectionPosition(window.scrollY);

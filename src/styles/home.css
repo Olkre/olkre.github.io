@@ -2291,7 +2291,7 @@ html[data-theme="dark"] .project-next-peek-cta {
   color: #f3f3f3;
 }
 
-/* Mirrored pre-blurred reflection of #content inside the frosted desktop sidebar */
+/* Soft ambient reflection of #content along the right edge of the desktop sidebar */
 .sidebar-reflection {
   display: none;
 }
@@ -2315,24 +2315,24 @@ html[data-theme="dark"] .project-next-peek-cta {
     z-index: 2;
     pointer-events: none;
     background:
-      linear-gradient(rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.74)),
+      linear-gradient(rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.68)),
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--portfolio-bg) 78%, transparent) 0%,
-        color-mix(in srgb, var(--portfolio-bg) 50%, transparent) 22%,
-        color-mix(in srgb, var(--portfolio-bg) 10%, transparent) 58%,
+        var(--portfolio-bg) 0%,
+        color-mix(in srgb, var(--portfolio-bg) 82%, transparent) 38%,
+        color-mix(in srgb, var(--portfolio-bg) 28%, transparent) 78%,
         transparent 100%
       );
   }
 
   html[data-theme="dark"] .sidebar-reflection::after {
     background:
-      linear-gradient(rgba(28, 28, 32, 0.78), rgba(28, 28, 32, 0.78)),
+      linear-gradient(rgba(24, 24, 28, 0.72), rgba(24, 24, 28, 0.72)),
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--portfolio-bg) 78%, transparent) 0%,
-        color-mix(in srgb, var(--portfolio-bg) 50%, transparent) 22%,
-        color-mix(in srgb, var(--portfolio-bg) 10%, transparent) 58%,
+        var(--portfolio-bg) 0%,
+        color-mix(in srgb, var(--portfolio-bg) 84%, transparent) 38%,
+        color-mix(in srgb, var(--portfolio-bg) 28%, transparent) 78%,
         transparent 100%
       );
   }
@@ -2341,19 +2341,19 @@ html[data-theme="dark"] .project-next-peek-cta {
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0.45;
+    opacity: 0.55;
   }
 
   html[data-theme="dark"] .sidebar-reflection-canvas {
-    opacity: 0.42;
+    opacity: 0.5;
   }
 
   html[data-dial="on"] .sidebar-reflection-canvas {
-    opacity: var(--sidebar-opacity, 0.45);
+    opacity: var(--sidebar-opacity, 0.55);
   }
 
   html[data-dial="on"][data-theme="dark"] .sidebar-reflection-canvas {
-    opacity: var(--sidebar-opacity, 0.42);
+    opacity: var(--sidebar-opacity, 0.5);
   }
 }
 
