@@ -39,6 +39,7 @@
       lastStuck: string;
       lastHidden: string;
       lastChrome: string;
+      lastReveal: string;
     };
 
     const stickyEntries: StickyEntry[] = Array.from(
@@ -62,6 +63,7 @@
           lastStuck: "",
           lastHidden: "",
           lastChrome: "",
+          lastReveal: "",
         };
       })
       .filter((entry): entry is StickyEntry => entry !== null);
@@ -494,9 +496,11 @@
         entry.el.dataset.stuck = "false";
         entry.el.dataset.peekHidden = "false";
         entry.el.style.setProperty("--peek-chrome", "0");
+        entry.el.style.setProperty("--peek-reveal", "1");
         entry.lastStuck = "false";
         entry.lastHidden = "false";
         entry.lastChrome = "0";
+        entry.lastReveal = "1";
         if (entry.hit) entry.hit.tabIndex = -1;
       }
     };
@@ -679,19 +683,22 @@
       }
 
       const activeHeaderTop = sectionMetrics[activeIndex].headerDocTop - scrollY;
-      const enteredActiveSection = activeHeaderTop <= -80;
+      const rawReveal = Math.max(0, Math.min(1, (-24 - activeHeaderTop) / 160));
+      const sectionReveal = rawReveal * rawReveal * (3 - 2 * rawReveal);
 
       for (let i = 0; i < stickyEntries.length; i += 1) {
         const entry = stickyEntries[i];
         const distanceToUnstick = entry.trackBottomDocY - window.innerHeight - scrollY;
         const isStuck = distanceToUnstick > 1;
-        const chrome = isStuck ? Math.max(0, Math.min(1, distanceToUnstick / 120)) : 0;
-        const isHidden =
-          isStuck && (!enteredActiveSection || !nextSection || entry.targetId !== nextSection.id);
+        const isNext = Boolean(nextSection && entry.targetId === nextSection.id);
+        const reveal = !isStuck ? 1 : isNext ? sectionReveal : 0;
+        const isHidden = isStuck && reveal < 0.15;
+        const chrome = isStuck ? reveal * Math.max(0, Math.min(1, distanceToUnstick / 120)) : 0;
 
         const stuckStr = isStuck ? "true" : "false";
         const hiddenStr = isHidden ? "true" : "false";
         const chromeStr = chrome.toFixed(3);
+        const revealStr = reveal.toFixed(3);
 
         if (stuckStr !== entry.lastStuck) {
           entry.el.dataset.stuck = stuckStr;
@@ -704,6 +711,10 @@
         if (chromeStr !== entry.lastChrome) {
           entry.el.style.setProperty("--peek-chrome", chromeStr);
           entry.lastChrome = chromeStr;
+        }
+        if (revealStr !== entry.lastReveal) {
+          entry.el.style.setProperty("--peek-reveal", revealStr);
+          entry.lastReveal = revealStr;
         }
         if (entry.hit) {
           entry.hit.tabIndex = isStuck && !isHidden ? 0 : -1;
