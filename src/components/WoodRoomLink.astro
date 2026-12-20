@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import logoIcon from "../assets/wr/scaling/s.svg?url";
 import logoPoster from "../assets/wr/logo-poster.png";
 import logoAnimMp4 from "../assets/wr/logo-anim.mp4";
@@ -21,6 +22,7 @@ interface Props {
 const { part = "all" } = Astro.props;
 const showHeader = part === "all" || part === "header";
 const showBody = part === "all" || part === "body";
+const logoPreview = showBody ? await getImage({ src: logoPoster, width: 700, format: "webp" }) : null;
 
 const HOME_CARD = {
   id: "home",
@@ -188,7 +190,7 @@ const LOWER_SCREEN_CARDS = [
               playsinline
               webkit-playsinline
               preload="none"
-              poster={logoPoster.src}
+              poster={logoPreview?.src}
               aria-label="Wood&Room logo animation"
             >
               <source src={logoAnimWebm} type="video/webm" />

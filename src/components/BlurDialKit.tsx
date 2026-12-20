@@ -1,25 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import dialStyles from "dialkit/styles.css?inline";
+import BlurDialKitPanel from "./BlurDialKitPanel";
 
-const BlurDialKitPanel = lazy(() => import("./BlurDialKitPanel"));
-
-function hasDialFlag() {
-  if (typeof window === "undefined") return false;
-  const params = new URLSearchParams(window.location.search);
-  return params.has("dial") || params.has("blur") || params.has("tweak");
-}
-
-export default function BlurDialKit() {
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    setEnabled(hasDialFlag());
-  }, []);
-
-  if (!enabled) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <BlurDialKitPanel />
-    </Suspense>
-  );
+export function mountBlurDialKit(container: HTMLElement) {
+  const style = document.createElement("style");
+  style.textContent = dialStyles;
+  document.head.append(style);
+  createRoot(container).render(<BlurDialKitPanel />);
 }

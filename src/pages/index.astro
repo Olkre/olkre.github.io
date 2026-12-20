@@ -1,13 +1,12 @@
 ---
 import "../styles/home.css";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import CopyEmail from "../components/CopyEmail";
+import CopyEmail from "../components/CopyEmail.astro";
 import GymAppLink from "../components/GymAppLink.astro";
 import WoodRoomLink from "../components/WoodRoomLink.astro";
 import PortfolioFooter from "../components/PortfolioFooter.astro";
 import ProjectNavigation from "../components/ProjectNavigation.astro";
 import BioInteractions from "../components/BioInteractions.astro";
-import BlurDialKit from "../components/BlurDialKit";
 import headHtml from "../legacy/index.head.html?raw";
 import bodyHtml from "../legacy/index.body.html?raw";
 
@@ -21,7 +20,7 @@ const archiveSectionHtml = `${archiveSectionStart}${archiveSectionEnd}`;
 
 <BaseLayout title="OlKre Portfolio" bodyClass="portfolio-body overflow-x-clip" headHtml={headHtml}>
   <Fragment set:html={beforeEmail} />
-  <CopyEmail client:load />
+  <CopyEmail />
   <Fragment set:html={bodyBeforeLink} />
   <div class="project-peek-track" data-peek-track-for="project-woodroom">
     <GymAppLink />
@@ -82,5 +81,15 @@ const archiveSectionHtml = `${archiveSectionStart}${archiveSectionEnd}`;
   <Fragment set:html={afterFooter} />
   <ProjectNavigation />
   <BioInteractions />
-  <BlurDialKit client:only="react" />
+  <div id="portfolio-dial"></div>
 </BaseLayout>
+
+<script>
+  import "../scripts/portfolio.js";
+
+  const params = new URLSearchParams(window.location.search);
+  const dial = document.getElementById("portfolio-dial");
+  if (dial && ["dial", "blur", "tweak"].some((flag) => params.has(flag))) {
+    import("../components/BlurDialKit").then(({ mountBlurDialKit }) => mountBlurDialKit(dial));
+  }
+</script>

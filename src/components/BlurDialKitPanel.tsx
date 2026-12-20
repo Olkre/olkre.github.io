@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { DialRoot, useDialKit } from "dialkit";
-import "dialkit/styles.css";
 
 export default function BlurDialKitPanel() {
   const values = useDialKit(

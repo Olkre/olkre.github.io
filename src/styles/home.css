@@ -1735,6 +1735,7 @@ html[data-theme="dark"] .archive-benefit-item .bcard .bg-black\/5 {
   opacity: 0;
   pointer-events: none;
 }
+.archive-benefit-slides:not(.is-ready) .archive-benefit-slide,
 .archive-benefit-slides.is-dragging .archive-benefit-slide { transition: none !important; }
 .archive-preview .archive-benefit-slide[data-position="previous"],
 .archive-preview .archive-benefit-slide[data-position="next"] { cursor: pointer; }
@@ -2145,10 +2146,13 @@ html[data-theme="dark"] .feature-flag-toggle.is-on .feature-flag-thumb {
 
 /* Native Sticky Bottom Next-Section Peek with progressive blur & gradient */
 .project-sticky-header {
+  margin-bottom: 0.25rem;
+}
+
+html[data-next-peek="on"] .project-sticky-header {
   position: sticky;
   bottom: 0;
   z-index: 25;
-  margin-bottom: 0.25rem;
 }
 
 .project-sticky-header .archive-header {

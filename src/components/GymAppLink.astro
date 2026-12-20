@@ -1,4 +1,9 @@
 ---
+import { Image } from "astro:assets";
+import exerciseEditorAutoplayPoster from "../assets/gym/uidemos/posters/exercise-editor-autoplay.webp";
+import weightRepsAutoplayPoster from "../assets/gym/uidemos/posters/weight-reps-autoplay.webp";
+import muscleUsageDemoPoster from "../assets/gym/uidemos/posters/muscle-usage-demo.webp";
+import timerSettingsAutoplayPoster from "../assets/gym/uidemos/posters/timer_settings-autoplay.webp";
 import logo from "../assets/gym/logo.png";
 import screensPng from "../assets/gym/screens.webp";
 import screensHoverPng from "../assets/gym/screens_hover.png";
@@ -9,7 +14,9 @@ import exerciseEditorVideo from "../assets/gym/uidemos/exercise-editor-autoplay.
 import weightRepsVideo from "../assets/gym/uidemos/weight-reps-autoplay.mp4";
 import exerciseEditorFallback from "../assets/gym/uidemos/ios/exercise-editor.gif";
 import weightRepsGif from "../assets/gym/uidemos/ios/weight-reps.gif";
+import chinTransitionPoster from "../assets/gym/uidemos/posters/chin_transition-autoplay.webp";
 import chinTransitionVideo from "../assets/gym/uidemos/chin_transition-autoplay.mp4";
+import prDemoPoster from "../assets/gym/uidemos/posters/PR_demo-autoplay.webp";
 import prDemoVideo from "../assets/gym/uidemos/PR_demo-autoplay.mp4";
 import timerSettingsVideo from "../assets/gym/uidemos/timer_settings-autoplay.mp4";
 import chinTransitionIosGif from "../assets/gym/uidemos/ios/chin_transition.gif";
@@ -77,6 +84,7 @@ const VIDEO_PAIR = [
   {
     id: "chin",
     src: chinTransitionVideo,
+    poster: chinTransitionPoster,
     iosGif: chinTransitionIosGif,
     alt: "Chin transition demo",
     triggerClass: "gym-demo-chin",
@@ -86,6 +94,7 @@ const VIDEO_PAIR = [
   {
     id: "pr",
     src: prDemoVideo,
+    poster: prDemoPoster,
     iosGif: prDemoIosGif,
     alt: "Personal record demo",
     triggerClass: "gym-demo-pr",
@@ -125,10 +134,10 @@ const WEIGHT_REPS_CARD = {
       aria-label="Sasha's Gym App — open sgym.fyi"
     >
       <span class="gym-icon gym-squircle relative size-[44px] shrink-0 overflow-hidden bg-white">
-        <img
-          src={logo.src}
-          width={logo.width}
-          height={logo.height}
+        <Image
+          src={logo}
+          width={132}
+          format="webp"
           alt=""
           class="absolute inset-0 size-full object-cover"
           decoding="async"
@@ -189,11 +198,13 @@ const WEIGHT_REPS_CARD = {
               aria-hidden="true"
               decoding="async"
             />
-            <img
+            <Image
               class="relative z-[1] block h-full w-full object-contain object-center drop-shadow-none transition-[filter] duration-300 ease-out group-hover:drop-shadow-[0_3px_4px_rgba(17,17,17,0.32)] motion-reduce:transition-none motion-reduce:group-hover:drop-shadow-none"
-              src={screensPng.src}
-              width={screensPng.width}
-              height={screensPng.height}
+              src={screensPng}
+              widths={[400, 640, 960, 1280, 1600]}
+              sizes="(min-width: 1200px) 900px, calc(100vw - 48px)"
+              format="webp"
+              loading="eager"
               alt="Four screenshots of Sasha's Gym App on iPhone"
               fetchpriority="high"
               decoding="async"
@@ -218,8 +229,8 @@ const WEIGHT_REPS_CARD = {
           <video
             class:list={["gym-demo-video", EXERCISE_EDITOR_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
             data-src={EXERCISE_EDITOR_CARD.src}
+            poster={exerciseEditorAutoplayPoster.src}
             preload="none"
-            autoplay
             loop
             muted
             playsinline
@@ -229,6 +240,7 @@ const WEIGHT_REPS_CARD = {
           <img
             class:list={["gym-demo-gif", EXERCISE_EDITOR_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
             data-src={EXERCISE_EDITOR_CARD.fallback.src}
+            data-poster={exerciseEditorAutoplayPoster.src}
             width={EXERCISE_EDITOR_CARD.fallback.width}
             height={EXERCISE_EDITOR_CARD.fallback.height}
             alt=""
@@ -254,8 +266,8 @@ const WEIGHT_REPS_CARD = {
           <video
             class:list={["gym-demo-video", WEIGHT_REPS_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
             data-src={WEIGHT_REPS_CARD.src}
+            poster={weightRepsAutoplayPoster.src}
             preload="none"
-            autoplay
             loop
             muted
             playsinline
@@ -265,6 +277,7 @@ const WEIGHT_REPS_CARD = {
           <img
             class:list={["gym-demo-gif", WEIGHT_REPS_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
             data-src={WEIGHT_REPS_CARD.fallback.src}
+            data-poster={weightRepsAutoplayPoster.src}
             width={WEIGHT_REPS_CARD.fallback.width}
             height={WEIGHT_REPS_CARD.fallback.height}
             alt=""
@@ -286,7 +299,7 @@ const WEIGHT_REPS_CARD = {
           <video
             class="gym-demo-video gym-demo-video-muscle block h-full w-full object-contain"
             data-src={muscleUsageVideo}
-            autoplay
+            poster={muscleUsageDemoPoster.src}
             loop
             muted
             playsinline
@@ -312,14 +325,14 @@ const WEIGHT_REPS_CARD = {
             aria-label="Dynamic Island workout states"
           >
             {
-              dynamicIslandSlides.map((slide, slideIndex) => (
-                <img
+              dynamicIslandSlides.map((slide) => (
+                <Image
                   class="gym-demo-island-phone"
-                  src={slide.src.src}
-                  width={slide.src.width}
-                  height={slide.src.height}
+                  src={slide.src}
+                  width={400}
+                  format="webp"
                   alt={slide.alt}
-                  loading={slideIndex === 0 ? "eager" : "lazy"}
+                  loading="lazy"
                   decoding="async"
                 />
               ))
@@ -343,17 +356,18 @@ const WEIGHT_REPS_CARD = {
           <video
             class:list={["gym-demo-video", TIMER_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
             data-src={TIMER_CARD.src}
-            autoplay
+            poster={timerSettingsAutoplayPoster.src}
             loop
             muted
             playsinline
             webkit-playsinline
-            preload="auto"
+            preload="none"
             aria-hidden="true"
           />
           <img
             class:list={["gym-demo-gif", TIMER_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
             data-src={TIMER_CARD.iosGif.src}
+            data-poster={timerSettingsAutoplayPoster.src}
             width={TIMER_CARD.iosGif.width}
             height={TIMER_CARD.iosGif.height}
             alt=""
@@ -382,17 +396,18 @@ const WEIGHT_REPS_CARD = {
               <video
                 class:list={["gym-demo-video", card.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
                 data-src={card.src}
-                autoplay
+                poster={card.poster.src}
                 loop
                 muted
                 playsinline
                 webkit-playsinline
-                preload="auto"
+                preload="none"
                 aria-hidden="true"
               />
               <img
                 class:list={["gym-demo-gif", card.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
                 data-src={card.iosGif.src}
+                data-poster={card.poster.src}
                 width={card.iosGif.width}
                 height={card.iosGif.height}
                 alt=""
@@ -417,7 +432,7 @@ const WEIGHT_REPS_CARD = {
               aria-label={`${card.alt} — open sgym.fyi`}
             >
               <GymBenefitWrCard
-                client:load
+                client:visible
                 title={card.title}
                 description={card.description}
                 variant={card.variant}
@@ -839,67 +854,48 @@ const WEIGHT_REPS_CARD = {
       /iPhone|iPad|iPod/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-    if (isIos) {
-      root.classList.add("is-ios");
-      root.querySelectorAll(".gym-demo-video-muscle").forEach((video) => {
-        if (video instanceof HTMLVideoElement && video.dataset.src) {
-          video.src = video.dataset.src;
-          video.play().catch(() => {});
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const media = isIos
+      ? root.querySelectorAll<HTMLVideoElement | HTMLImageElement>(".gym-demo-gif, .gym-demo-video-muscle")
+      : root.querySelectorAll<HTMLVideoElement | HTMLImageElement>(".gym-demo-video");
+    const visible = new Set<Element>();
+
+    const syncPlayback = () => {
+      for (const element of media) {
+        const shouldPlay = visible.has(element) && !document.hidden && !motion.matches;
+        const source = element.dataset.src;
+        if (!source) continue;
+        if (element instanceof HTMLVideoElement) {
+          if (shouldPlay) {
+            if (!element.hasAttribute("src")) element.src = source;
+            element.play().catch(() => {});
+          } else element.pause();
+        } else {
+          const nextSource = shouldPlay ? source : element.dataset.poster;
+          if (nextSource && element.getAttribute("src") !== nextSource) element.src = nextSource;
         }
-      });
-      root.querySelectorAll(".gym-demo-gif").forEach((image) => {
-        if (!(image instanceof HTMLImageElement)) return;
-        const source = image.dataset.src;
-        if (source) image.src = source;
-      });
-      return;
-    }
-
-    function prime(video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.setAttribute("muted", "");
-      video.setAttribute("playsinline", "");
-      video.setAttribute("webkit-playsinline", "");
-    }
-
-    function tryPlay(video) {
-      prime(video);
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          video.addEventListener(
-            "loadeddata",
-            function onReady() {
-              video.removeEventListener("loadeddata", onReady);
-              video.play().catch(() => {});
-            },
-            { once: true },
-          );
-        });
       }
-    }
+    };
 
-    root.querySelectorAll(".gym-demo-video").forEach((video) => {
-      if (!(video instanceof HTMLVideoElement)) return;
-      const source = video.dataset.src;
-      if (source) video.src = source;
-      tryPlay(video);
+    syncPlayback();
+    root.classList.toggle("is-ios", isIos);
 
-      if (!("IntersectionObserver" in window)) return;
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) tryPlay(video);
-            else video.pause();
-          });
-        },
-        { threshold: 0.2 },
-      );
-      observer.observe(video);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        syncPlayback();
+      });
+      media.forEach((element) => observer.observe(element));
       signal.addEventListener("abort", () => observer.disconnect());
-    });
+    } else {
+      media.forEach((element) => visible.add(element));
+      syncPlayback();
+    }
+    motion.addEventListener("change", syncPlayback, { signal });
+    document.addEventListener("visibilitychange", syncPlayback, { signal });
   }
 
   initGymWrcards();

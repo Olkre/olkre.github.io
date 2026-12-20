@@ -207,6 +207,16 @@
       }
     };
 
+    const pendingMedia = new WeakSet<Element>();
+    const rebakeWhenReady = (media: HTMLImageElement | HTMLVideoElement, event: string) => {
+      if (pendingMedia.has(media)) return;
+      pendingMedia.add(media);
+      media.addEventListener(event, () => {
+        pendingMedia.delete(media);
+        scheduleBake();
+      }, { once: true, signal });
+    };
+
     const bakeReflection = () => {
       bakeTimer = 0;
       if (signal.aborted || !contentEl || !sideEl || !reflectionCanvas) return;
@@ -274,7 +284,7 @@
               // Ignore tainted or broken images.
             }
           } else {
-            media.addEventListener("load", () => scheduleBake(120), { once: true, signal });
+            rebakeWhenReady(media, "load");
           }
         } else if (media instanceof HTMLVideoElement) {
           if (media.readyState >= 2 && media.videoWidth > 0) {
@@ -284,7 +294,7 @@
               // Ignore decode failures.
             }
           } else {
-            media.addEventListener("loadeddata", () => scheduleBake(120), { once: true, signal });
+            rebakeWhenReady(media, "loadeddata");
           }
         }
       });
@@ -609,6 +619,7 @@
 
     let rafId = 0;
     let needsMeasure = false;
+    let lastActiveId = "";
     const updateActive = () => {
       rafId = 0;
       if (needsMeasure) {
@@ -635,12 +646,15 @@
       }
 
       const activeId = sections[activeIndex].id;
-      navLinks.forEach((link) => {
-        const isCurrent = link.dataset.navTarget === activeId;
-        link.classList.toggle("is-active", isCurrent);
-        if (isCurrent) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      });
+      if (activeId !== lastActiveId) {
+        lastActiveId = activeId;
+        navLinks.forEach((link) => {
+          const isCurrent = link.dataset.navTarget === activeId;
+          link.classList.toggle("is-active", isCurrent);
+          if (isCurrent) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+      }
 
       const reduceMotion = prefersReducedMotion();
       updateTopEdgeCards(scrollY, reduceMotion);
@@ -716,9 +730,8 @@
           entry.el.style.setProperty("--peek-reveal", revealStr);
           entry.lastReveal = revealStr;
         }
-        if (entry.hit) {
-          entry.hit.tabIndex = isStuck && !isHidden ? 0 : -1;
-        }
+        const tabIndex = isStuck && !isHidden ? 0 : -1;
+        if (entry.hit && entry.hit.tabIndex !== tabIndex) entry.hit.tabIndex = tabIndex;
       }
     };
 
@@ -769,10 +782,10 @@
 
     const initFrame = window.requestAnimationFrame(() => {
       if (signal.aborted) return;
-      buildReflection();
       applyPeekFlag(readInitialPeekFlag(), false);
       measureLayout();
       updateActive();
+      scheduleBake();
     });
 
     signal.addEventListener("abort", () => {
@@ -786,7 +799,6 @@
       clearTopEdgeCards();
     });
 
-    applyPeekFlag(readInitialPeekFlag(), false);
   }
 
   initProjectNavigation();
