@@ -18,7 +18,7 @@ const [archiveHeaderHtml, archiveSectionEnd = ""] = archiveRest.split("<!--ARCHI
 const archiveSectionHtml = `${archiveSectionStart}${archiveSectionEnd}`;
 ---
 
-<BaseLayout title="OlKre Portfolio" bodyClass="portfolio-body overflow-x-clip" headHtml={headHtml}>
+<BaseLayout title="Oleksandr Kreshchuk - Portfolio" bodyClass="portfolio-body overflow-x-clip" headHtml={headHtml}>
   <Fragment set:html={beforeEmail} />
   <CopyEmail />
   <Fragment set:html={bodyBeforeLink} />

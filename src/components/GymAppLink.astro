@@ -125,12 +125,12 @@ const WEIGHT_REPS_CARD = {
 ---
 
 <section id="project-gym" data-project-section="gym" data-project-title="Sasha's Gym App" class="gym-app project-section flex w-full flex-col gap-3.5" aria-label="Sasha's Gym App">
-  <div class="flex w-full flex-wrap items-center gap-x-3 gap-y-2.5 sm:gap-x-4">
+  <div class="flex w-full flex-wrap items-start gap-x-3 gap-y-2.5 sm:gap-x-4">
     <a
       href="https://sgym.fyi"
       target="_blank"
       rel="noopener noreferrer"
-      class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4"
+      class="flex min-w-0 flex-1 items-start gap-3 sm:gap-4"
       aria-label="Sasha's Gym App — open sgym.fyi"
     >
       <span class="gym-icon gym-squircle relative size-[44px] shrink-0 overflow-hidden bg-white">
@@ -143,34 +143,52 @@ const WEIGHT_REPS_CARD = {
           decoding="async"
         />
       </span>
-      <span class="flex min-w-0 flex-col justify-center gap-1.5">
+      <span class="flex min-w-0 flex-col justify-center gap-1.5 pt-0.5">
         <span
           class="truncate text-[16px] font-medium leading-none tracking-[-0.3px] text-black"
         >
           Sasha's Gym App<span class="opacity-40">, 2026</span>
         </span>
         <span
-          class="truncate text-[12px] font-normal leading-none text-black opacity-60"
+          class="text-[12px] font-normal leading-[1.45] text-black opacity-60"
         >
-          Fitness tracking iOS and Android application
+          Fitness tracking iOS and Android application focused on reducing manual entry friction
+          through smart suggestions, shared workouts with friends, and a gesture-friendly UI. Also
+          includes MCP support and an in-app AI coach.
         </span>
       </span>
     </a>
 
-    <a
-      href="https://sgym.fyi"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="flex shrink-0 items-center rounded-[40px] bg-white py-1 pl-3 pr-2 text-[12px] leading-none text-black transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.98]"
-    >
-      sgym.fyi
-      <span
-        class="ms-0.5 inline-flex size-[16px] items-center justify-center text-[#155dfc]"
-        aria-hidden="true"
+    <div class="flex shrink-0 flex-wrap items-center gap-1.5 pt-0.5">
+      <a
+        href="https://apps.apple.com/us/app/sashas-gym/id6759359272"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex shrink-0 items-center rounded-[40px] bg-white py-1 pl-3 pr-2 text-[12px] leading-none text-black transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.98]"
       >
-        <span class="inline-block -rotate-45">→</span>
-      </span>
-    </a>
+        App Store
+        <span
+          class="ms-0.5 inline-flex size-[16px] items-center justify-center text-[#155dfc]"
+          aria-hidden="true"
+        >
+          <span class="inline-block -rotate-45">→</span>
+        </span>
+      </a>
+      <a
+        href="https://sgym.fyi"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex shrink-0 items-center rounded-[40px] bg-white py-1 pl-3 pr-2 text-[12px] leading-none text-black transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.98]"
+      >
+        sgym.fyi
+        <span
+          class="ms-0.5 inline-flex size-[16px] items-center justify-center text-[#155dfc]"
+          aria-hidden="true"
+        >
+          <span class="inline-block -rotate-45">→</span>
+        </span>
+      </a>
+    </div>
   </div>
 
   <div class="gym-wrcards-wrap">
