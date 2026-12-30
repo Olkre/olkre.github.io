@@ -125,12 +125,12 @@ const WEIGHT_REPS_CARD = {
 ---
 
 <section id="project-gym" data-project-section="gym" data-project-title="Sasha's Gym App" class="gym-app project-section flex w-full flex-col gap-3.5" aria-label="Sasha's Gym App">
-  <div class="flex w-full flex-wrap items-start gap-x-3 gap-y-2.5 sm:gap-x-4">
+  <div class="gym-app-header flex w-full flex-wrap items-start gap-x-3 gap-y-2.5 sm:gap-x-4">
     <a
       href="https://sgym.fyi"
       target="_blank"
       rel="noopener noreferrer"
-      class="flex min-w-0 flex-1 items-start gap-3 sm:gap-4"
+      class="gym-app-heading flex min-w-0 flex-1 items-start gap-3 sm:gap-4"
       aria-label="Sasha's Gym App — open sgym.fyi"
     >
       <span class="gym-icon gym-squircle relative size-[44px] shrink-0 overflow-hidden bg-white">
@@ -159,7 +159,7 @@ const WEIGHT_REPS_CARD = {
       </span>
     </a>
 
-    <div class="flex shrink-0 flex-wrap items-center gap-1.5 pt-0.5">
+    <div class="gym-app-actions flex shrink-0 flex-wrap items-center gap-1.5 pt-0.5">
       <a
         href="https://apps.apple.com/us/app/sashas-gym/id6759359272"
         target="_blank"
@@ -206,9 +206,9 @@ const WEIGHT_REPS_CARD = {
           class="gym-squircle gym-squircle--card gym-card-hero-frame gym-screens group relative block w-full overflow-hidden bg-white p-4 sm:p-5 [transform:translateZ(0)] transition-transform duration-300 ease-out will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2"
           aria-label="Four screenshots of Sasha's Gym App on iPhone — open sgym.fyi"
         >
-          <span class="gym-screens-stack grid h-full w-full [&>*]:col-start-1 [&>*]:row-start-1">
+          <span class="gym-screens-stack grid w-full [&>*]:col-start-1 [&>*]:row-start-1">
             <img
-              class="gym-screens-hover block h-full w-full object-contain object-center opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 motion-reduce:opacity-0"
+              class="gym-screens-hover block h-auto w-full object-contain object-center opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 motion-reduce:opacity-0"
               src={screensHoverPng.src}
               width={screensHoverPng.width}
               height={screensHoverPng.height}
@@ -217,7 +217,7 @@ const WEIGHT_REPS_CARD = {
               decoding="async"
             />
             <Image
-              class="relative z-[1] block h-full w-full object-contain object-center drop-shadow-none transition-[filter] duration-300 ease-out group-hover:drop-shadow-[0_3px_4px_rgba(17,17,17,0.32)] motion-reduce:transition-none motion-reduce:group-hover:drop-shadow-none"
+              class="relative z-[1] block h-auto w-full object-contain object-center drop-shadow-none transition-[filter] duration-300 ease-out group-hover:drop-shadow-[0_3px_4px_rgba(17,17,17,0.32)] motion-reduce:transition-none motion-reduce:group-hover:drop-shadow-none"
               src={screensPng}
               widths={[400, 640, 960, 1280, 1600]}
               sizes="(min-width: 1200px) 900px, calc(100vw - 48px)"
@@ -245,7 +245,7 @@ const WEIGHT_REPS_CARD = {
           aria-label={`${EXERCISE_EDITOR_CARD.alt} — open sgym.fyi`}
         >
           <video
-            class:list={["gym-demo-video", EXERCISE_EDITOR_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+            class:list={["gym-demo-video", EXERCISE_EDITOR_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
             data-src={EXERCISE_EDITOR_CARD.src}
             poster={exerciseEditorAutoplayPoster.src}
             preload="none"
@@ -256,7 +256,7 @@ const WEIGHT_REPS_CARD = {
             aria-hidden="true"
           />
           <img
-            class:list={["gym-demo-gif", EXERCISE_EDITOR_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+            class:list={["gym-demo-gif", EXERCISE_EDITOR_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
             data-src={EXERCISE_EDITOR_CARD.fallback.src}
             data-poster={exerciseEditorAutoplayPoster.src}
             width={EXERCISE_EDITOR_CARD.fallback.width}
@@ -282,7 +282,7 @@ const WEIGHT_REPS_CARD = {
           aria-label={`${WEIGHT_REPS_CARD.alt} — open sgym.fyi`}
         >
           <video
-            class:list={["gym-demo-video", WEIGHT_REPS_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+            class:list={["gym-demo-video", WEIGHT_REPS_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
             data-src={WEIGHT_REPS_CARD.src}
             poster={weightRepsAutoplayPoster.src}
             preload="none"
@@ -293,7 +293,7 @@ const WEIGHT_REPS_CARD = {
             aria-hidden="true"
           />
           <img
-            class:list={["gym-demo-gif", WEIGHT_REPS_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+            class:list={["gym-demo-gif", WEIGHT_REPS_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
             data-src={WEIGHT_REPS_CARD.fallback.src}
             data-poster={weightRepsAutoplayPoster.src}
             width={WEIGHT_REPS_CARD.fallback.width}
@@ -315,7 +315,7 @@ const WEIGHT_REPS_CARD = {
           aria-label="Muscle usage demo — open sgym.fyi"
         >
           <video
-            class="gym-demo-video gym-demo-video-muscle block h-full w-full object-contain"
+            class="gym-demo-video gym-demo-video-muscle block h-auto max-h-full w-auto max-w-full object-contain"
             data-src={muscleUsageVideo}
             poster={muscleUsageDemoPoster.src}
             loop
@@ -372,7 +372,7 @@ const WEIGHT_REPS_CARD = {
           aria-label={`${TIMER_CARD.alt} — open sgym.fyi`}
         >
           <video
-            class:list={["gym-demo-video", TIMER_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+            class:list={["gym-demo-video", TIMER_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
             data-src={TIMER_CARD.src}
             poster={timerSettingsAutoplayPoster.src}
             loop
@@ -383,7 +383,7 @@ const WEIGHT_REPS_CARD = {
             aria-hidden="true"
           />
           <img
-            class:list={["gym-demo-gif", TIMER_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+            class:list={["gym-demo-gif", TIMER_CARD.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
             data-src={TIMER_CARD.iosGif.src}
             data-poster={timerSettingsAutoplayPoster.src}
             width={TIMER_CARD.iosGif.width}
@@ -412,7 +412,7 @@ const WEIGHT_REPS_CARD = {
               aria-label={`${card.alt} — open sgym.fyi`}
             >
               <video
-                class:list={["gym-demo-video", card.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+                class:list={["gym-demo-video", card.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
                 data-src={card.src}
                 poster={card.poster.src}
                 loop
@@ -423,7 +423,7 @@ const WEIGHT_REPS_CARD = {
                 aria-hidden="true"
               />
               <img
-                class:list={["gym-demo-gif", card.videoClass, "block h-auto max-h-full w-auto max-w-full"]}
+                class:list={["gym-demo-gif", card.videoClass, "block h-auto max-h-full w-auto max-w-full object-contain"]}
                 data-src={card.iosGif.src}
                 data-poster={card.poster.src}
                 width={card.iosGif.width}
@@ -520,6 +520,19 @@ const WEIGHT_REPS_CARD = {
     }
   }
 
+  /* Keep the long description on the content width on phones.
+     The action chips are shrink-0, so a shared flex row otherwise
+     collapses the copy into a narrow column beside them. */
+  @media (max-width: 639px) {
+    .gym-app-heading {
+      flex: 1 1 100%;
+    }
+
+    .gym-app-actions {
+      width: 100%;
+    }
+  }
+
   .gym-wrcards-wrap {
     width: 100%;
   }
@@ -582,13 +595,40 @@ const WEIGHT_REPS_CARD = {
     height: 262px;
   }
 
+  /* Mobile hero follows the screenshot strip's aspect ratio so the
+     phones are not forced into a shorter, wider box. */
   .gym-card-hero-frame {
-    height: 248px;
+    height: auto;
   }
 
+  .gym-screens-stack,
+  .gym-screens-stack img {
+    height: auto;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .gym-demo-video,
+  .gym-demo-gif {
+    flex: none;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  /* Desktop keeps the wide description, with a shorter card stack.
+     The hero keeps its previous height so the phone strip stays readable. */
   @media (min-width: 640px) {
     .gym-card-hero-frame {
       height: 304px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .gym-card-frame {
+      height: 228px;
     }
   }
 
