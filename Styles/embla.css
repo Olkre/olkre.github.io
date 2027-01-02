@@ -126,6 +126,9 @@
   pointer-events: none;
 }
 
+/* The story text and artwork sit above the looping background. */
+.playbis-phone .playbis-content > img:not(.playbis-ios-fallback) { z-index: 1; }
+
 .playbis-phone video,
 .playbis-phone .playbis-gif {
   object-fit: cover;
